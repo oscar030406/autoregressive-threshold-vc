@@ -1,0 +1,16 @@
+name = "threshold"
+version = "0.1.0"
+defaultTargets = ["Threshold"]
+srcDir = "lean"
+
+[leanOptions]
+autoImplicit = false
+weak.linter.unusedSectionVars = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0-rc4"
+
+[[lean_lib]]
+name = "Threshold"

@@ -1,0 +1,56 @@
+\section{Finite precision}\label{sec:precision}
+
+\begin{proof}\textbf{of Theorem~\ref{thm:precision}}\enspace
+There are at most $(2^{b+1}+1)^d$ weight vectors, and they are rational. This gives the upper bounds.
+
+For the lower bound we use the program of Appendix~\ref{app:full} with a smaller number $m'\le m$ of digits. These digits need about $m'\log_2q$ bits of precision. We show that everything else costs only $O(\log(pJ))$ further
+bits. This must not depend on $g$, although the number of weights of $\ch R$ grows with $g$.
+
+\emph{Fewer digits.} The number of a row now has only $m'$ digits. We put
+$v_j=q^{m'-j}$ for $j\le m'$ and $v_j=0$ for $j>m'$, and the prompts ask only for the first $m'$ digits. The proof of
+Lemma~\ref{lem:exact} does not change for these digits. What the program finds after them does not matter, because the answer is enabled only in the slot of the digit that the prompt asks for.
+
+\emph{Integer weights.} We multiply the condition of the comparisons by $p^{11}$. Then all weights and all numbers $t$ are integers, and the weight of $\ch R$ at the lag $n(r)+\kappa$ is $W(r)=\sum_{H\ni r}\theta_{\kappa,H}$. It is a sum
+over one hyperplane in each of the $(p^{12}-1)/(p-1)$ parallel classes. The numbers of the rows are smaller than $q^{m'}$. Those that balance a class are at most $(p-1)q^{m'}$ in absolute value. So $\abs{W(r)}<W_0$ for
+$W_0=p^{12}q^{m'}$.
+
+\emph{Rows with nonpositive weights.} Only the weights of $\ch R$ grow in number with $g$. An enabled comparison reads only $p^{11}$ of them, but at the positions of Lemma~\ref{lem:scalar} that belong to no channel many of them could come together. We make them nonpositive. Then they can never cause a one that should be a zero, and only the positive weights of the other channels have to be bounded. We subtract $W_0$ from the weights of $\ch R$ at all lags $n(r)+\kappa$. An enabled comparison meets exactly $p^{11}$ ones of $\ch R$ at these lags. So we subtract $p^{11}W_0$ from the number $t$ of every
+comparison, and its result does not change. For the bound on $U$ in the proof of Lemma~\ref{lem:rules} it is therefore enough that $U$ is larger than $\abs t$ plus the sum of the
+absolute values of the other weights in $\Sigma$. If a weight of $\ch S$ or $\ch E$ is missing, the sum still stays below the threshold.
+
+All other weights of the system are at lags up to $B/2$, at lags between $G-B/2$ and $G$, and at the lag $G+\Lambda$. These are fewer than $2B$ lags. By \eqref{eq:replayweight} and \eqref{eq:markweight} the
+weights of $\ch Z$ and $\ch M$ in the comparisons are at most $p^{15}q^{m'}$ in absolute value, and all numbers $t$ are at most $p^{11}W_0=p^{23}q^{m'}$. Since $B=2^{18}Jp^{18}$, we can choose an integer $U$ of size at most $(pJ)^{O(1)}q^{m'}$, and for every pair of channels
+the positive weights add up to at most $(pJ)^{O(1)}q^{m'}$. This bound does not depend on $g$. The left side of every rule is an integer, so we may replace every threshold $h$ by $h-\frac12$.
+
+\emph{One scalar rule.} In the proof of Lemma~\ref{lem:scalar} we multiply all rules by the same factor
+$2^{1-b}$. Let
+\begin{equation}\label{eq:bits}
+ b\ \ge\ m'\log_2q+C_1\log_2(pJ)
+\end{equation}
+with a sufficiently large absolute constant $C_1\ge1$. Then all weights and thresholds are at most $1/8$ in absolute value, and for each pair of channels the
+positive weights add up to at most $3/8$. A channel of the system now reads three markers with weight $\frac14$ and one marker with weight $\frac14-2^{1-b}(h-\frac12)$. If the
+left side of its rule has the integer value $\Sigma$, then the scalar sum at its position is
+\[
+ 1+2^{1-b}\bigl(\Sigma-h+\tfrac12\bigr),
+\]
+and this number has distance at least $2^{-b}$ from $1$. A marker receives $9/8$, and the positions that belong to no channel receive at most $3/4$. For $b\ge3$ all weights are
+multiples of $2^{-b}$ in $[-1,1]$.
+
+\emph{One pass.} First let $T\le d$ or $b\le\sqrt d\log_2(2d)$. Put $T_0=\min\Set{T,d}$ and $J=1$. We use $C_0$ from Section~\ref{sec:count2}. If $T_0$ and $b$ are larger than some
+constant, let $p\ge3$ be the largest prime with $C_0p^{18}\le T_0$ and $2C_1\log_2p\le b$, and put
+\begin{equation}\label{eq:fewer}
+ m'=\min\Set{m,\ \floor{b/(2\log_2q)}} .
+\end{equation}
+Then \eqref{eq:bits} holds and $m'\ge1$. We choose $g$ as in Section~\ref{sec:count2}. Since $16AB=C_0p^{18}\le T_0$, the condition \eqref{eq:end} holds, and we get at least an absolute constant times
+$d\,m'\log_2q\ge d\min\Set{m\log_2q,\,b/4}$ shattered prompts. If the condition
+$C_0p^{18}\le T_0$ limits $p$, then $m\log_2q$ is at least an absolute constant times $\sqrt{T_0}\log_2(2T_0)$. If the condition $2C_1\log_2p\le b$ limits $p$, then $\log_2q$ is
+at least an absolute constant times $b$. So the number of shattered prompts is at least an absolute constant times $d\min\Set{b,\sqrt{T_0}\log_2(2T_0)}$. For $T\le d$ this is the claim. For $T>d$ the
+minimum is $b$, which also proves the claim.
+
+\emph{Several passes.} Now let $T>d$ and $b>\sqrt d\log_2(2d)$, and let $d$ be larger than some constant. We choose $p$, $J$ and $g$ as in Section~\ref{sec:count2} and $m'$ as in \eqref{eq:fewer}. Since
+$pJ\le d$, we have $2C_1\log_2(pJ)\le\sqrt d\log_2(2d)<b$ for large $d$. So \eqref{eq:bits} holds and $m'\ge1$. We get at least an absolute constant times
+$d\min\Set{\sqrt\tau\log_2(2\rho),\,b}$ shattered prompts.
+
+\emph{Small parameters.} Otherwise $b$, $T$ or $d$ is bounded by a constant, and a lower bound of order $d$ suffices.
+Lemma~\ref{lem:simple} gives it, because in its proof every sum is at most $3/4$ or at least $3/2$.
+\end{proof}

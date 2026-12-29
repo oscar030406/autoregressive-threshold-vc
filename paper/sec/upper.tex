@@ -1,0 +1,144 @@
+\section{The upper bound}\label{sec:upper}
+
+The upper bound of Theorem~\ref{thm:main} holds for real weights as well. We use a standard count throughout. If $N\ge d+1$, then the affine thresholds on $\RR^d$ have at most $(eN/(d+1))^{d+1}$ value patterns on any set of at most $N$ points, because their
+VC dimension is $d+1$. For the $2^d$ states this gives at most $2^{(d+1)^2}$ rules, and hence
+$\VC(d,T)\le(d+1)^2$. Now let $V\ge d+1$ prompts be shattered. All their continuations by fewer than $T$ bits lead to fewer than $V2^T$ states, on which the values of the rule determine all
+outputs. So $V\le(d+1)\log_2(eV2^T/(d+1))$, which gives $\VC(d,T)=O(dT)$.
+
+The first count ignores the time, while the second one examines all continuations. To interpolate, we cut the $T$ steps into
+\emph{segments} of $k\approx\sqrt{T\log(2T)/\log(2d)}$ steps and describe the weights with $O(dk\log(2d))$ bits.
+
+\subsection{Tables}
+
+Fix $1\le k\le d$. During a segment the state consists of at most $k$ new bits and of old bits, which are known when the segment starts. We split the sum in
+\eqref{eq:model} accordingly. For a \emph{mask} $x\in\{0,1\}^k$ let $f(x)=\sum_{i\le k}w_ix_i$. For an \emph{old state} $z\in\{0,1\}^d$ let
+$s(z)=1-\sum_\ell w_\ell z_\ell$. The \emph{table} of $z$ is the map
+\[
+ x\ \mapsto\ \ind[f(x)\ge s(z)],\qquad x\in\{0,1\}^k .
+\]
+The tables tell how a segment continues. Let $u=(u_1,\dots,u_d)$ be the state before
+the segment, with the newest bit first. After $r<k$ steps the state consists of $r$ new
+bits followed by $u_1,\dots,u_{d-r}$. The next bit is the value of the table of
+$z=(0,\dots,0,u_1,\dots,u_{d-r})$ at the mask that holds the $r$ new bits and then zeros. So
+the tables of these $k$ old states, one for each step, determine all new bits.
+
+As $w$ varies, a fixed $z$ can have very many tables. We will fix a small amount of data about $w$ such that only
+$6k+2$ tables of $z$ remain. The data contain the order of the values $f(x)$, so that a table that is not constant is given by the gap of this order in which $s(z)$ lies.
+They also contain approximate residues of the weights. With these residues the approximate size of the gap and the half of it in which $s(z)$ lies will determine the gap.
+
+\subsection{Scales}\label{sec:scales}
+
+\begin{lemma}\label{lem:scales}
+Put $R=8(k+1)$. For every $w\in\RR^d$ there are numbers $\sigma_1,\dots,\sigma_{3k}>0$ such that every positive difference
+$f(y)-f(x)$ lies in $[\sigma_l,R^2\sigma_l]$ for some $l$.
+\end{lemma}
+
+\begin{proof}
+Among the positive differences choose a maximal set $g_1<\dots<g_n$ with $g_{i+1}>Rg_i$
+for all $i$. Write $g_i=\sum_\ell w_\ell\varepsilon_{i\ell}$ with
+$\varepsilon_i\in\{-1,0,1\}^k$. The sums $\sum_ic_i\varepsilon_i$ with
+$c_i\in\Set{0,\dots,R-1}$ are different from each other. If two of them agree, then
+$\sum_h(c_h-c_h')g_h=0$. Let $i$ be the last index with $c_i\ne c_i'$. Its term has absolute value at least $g_i$, and
+the terms before it add up to less than $(R-1)(R^{-1}+R^{-2}+\dots)g_i=g_i$, a contradiction. If $n\ge3k$, then $3k$ of the
+vectors give $R^{3k}$ different sums in a box with at most $(6kR)^k$ integer points. This is
+impossible because $R^2>6k$, so that $n<3k$. By maximality every positive difference $g$ satisfies
+$g_i/R\le g\le Rg_i$ for some $i$. We put $\sigma_i=g_i/R$, and the other $\sigma_l$ are $1$.
+\end{proof}
+
+Fix such numbers for every $w$, and put $M=8(R^2+1)$. The \emph{description} of $w$ has two parts.
+\begin{itemize}
+\item[(i)] For each pair of masks $x,y$ whether $f(y)-f(x)$ is positive, negative or zero, and for each $l$ whether $\sigma_l\le f(y)-f(x)\le R^2\sigma_l$.
+\item[(ii)] The residue of $\floor{(d+1)M\xi/\sigma_l}$ modulo $(d+1)M^2$, for each $l$ and each
+$\xi\in\Set{1,w_1,\dots,w_d}$.
+\end{itemize}
+The first part consists of signs of $2^{O(k)}$ linear forms in the $4k$ numbers
+$w_1,\dots,w_k,\sigma_1,\dots,\sigma_{3k}$. Since $N$ linear forms in $4k$ variables have at most $O(N)^{4k}$ sign patterns, this part takes $O(k^2)$ bits. The second
+part has $3k(d+1)$ entries with $O(\log(2d))$ bits, which gives $O(dk\log(2d))$ bits in total.
+
+The residues allow us to compare two weight vectors, although the numbers $\sigma_l$ are not recorded. Let $w$ and $w'$ have the same
+description, and mark quantities that belong to $w'$ by a prime. Let $G$ be a linear form in $(1,w_1,\dots,w_d)$ with
+integer coefficients of absolute value at most $4$. By (ii) each $\xi/\sigma_l$ differs from $\xi'/\sigma_l'$ by a multiple of $M$, up to an error below $1/((d+1)M)$. So, for every $l$,
+\begin{equation}\label{eq:residue}
+ \frac{G}{\sigma_l}-\frac{G'}{\sigma_l'}\ \text{ has distance less than }\
+ \frac{4(d+1)}{(d+1)M}=\frac{1}{2(R^2+1)}\ \text{ from a multiple of } M.
+\end{equation}
+
+\subsection{Few tables per old state}
+
+\begin{lemma}\label{lem:tables}
+If the description of $w$ is given, then every old state has at most $6k+2$ possible tables.
+\end{lemma}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm,font=\footnotesize,>=stealth]
+\foreach \h/\n/\a/\b/\c/\d in {0/w/1/3/5.6/8,-1.5/w'/1.3/2.8/5.2/8.3} {
+  \draw (0.4,\h) -- (9,\h); \node[left] at (0.35,\h) {$\n$};
+  \foreach \x in {\a,\b,\c,\d} \draw (\x,\h+0.09) -- (\x,\h-0.09);}
+\foreach \x/\t in {1/f(x),3/f(y),5.6/f(x'),8/f(y')} \node[below=2pt] at (\x,0) {$\t$};
+\foreach \x/\t in {1.3/f'(x),2.8/f'(y),5.2/f'(x'),8.3/f'(y')} \node[below=2pt] at (\x,-1.5) {$\t$};
+\draw[dashed] (4.3,0.4) -- (4.3,-0.25); \draw[dashed] (4,-1.1) -- (4,-1.75);
+\fill[refink] (1.7,0) circle (2.2pt); \fill[refink] (6.3,-1.5) circle (2.2pt);
+\node[refink,below=2pt] at (1.85,0) {$s(z)$}; \node[refink,below=2pt] at (6.45,-1.5) {$s'(z)$};
+\draw[->,refink,thick] (1.7,0.24) -- node[above=-1pt] {$G/2$} (4.3,0.24);
+\draw[->,refink,thick] (6.3,-1.26) -- node[above=-1pt] {$G'/2$} (4,-1.26);
+\end{tikzpicture}
+\caption{The proof of Lemma~\ref{lem:tables}. The masks have the same order for both weight vectors, but $s(z)$ lies in different gaps. The number $G/2$ is the signed distance from $s(z)$ to the middle between $f(y)$ and $f(x')$. It is nonnegative for $w$ and negative for $w'$.}
+\label{fig:gaps}
+\end{figure}
+
+\begin{proof}
+Fix an old state $z$ and the description. By (i) it gives the order of the masks by $f$ with all ties.
+
+At most two tables are constant. For any other table let $x$ be a mask with the largest value $f(x)<s(z)$ and
+let $y$ be a mask with the smallest value $f(y)\ge s(z)$. We say that the table \emph{cuts} between $x$ and $y$.
+By (i) and Lemma~\ref{lem:scales} we can choose an $l$ with
+$\sigma_l\le f(y)-f(x)\le R^2\sigma_l$ in a way that depends only on the description and on $x,y$. We also record one bit, which tells
+whether $s(z)\le(f(x)+f(y))/2$, that is, in which half of the gap $s(z)$ lies. We claim that $l$ and this bit determine the table. This leaves at
+most $2\cdot3k$ tables that are not constant.
+
+Suppose that $w$ and $w'$ have the same description, the same $l$ and the same bit,
+but different tables. Let the table of $w$ cut between $x$ and $y$, and let the table of $w'$ cut
+between $x'$ and $y'$. After exchanging the two weight vectors if necessary, the order of these masks is
+\[
+ x\ <\ y\ \le\ x'\ <\ y' .
+\]
+By (i) both gaps $f(y)-f(x)$ and $f(y')-f(x')$ lie in $[\sigma_l,R^2\sigma_l]$, and the same
+is true for $w'$. For the distance that spans both gaps choose $j$ with
+$\sigma_j\le f(y')-f(x)\le R^2\sigma_j$, which also holds for $w'$.
+
+Consider the linear form $G=f(y)+f(x')-2s(z)$ (Figure~\ref{fig:gaps}). Its coefficients have absolute value at most $4$. We have
+$f(x)<s(z)\le f(y)\le f(x')$, and therefore $0\le G\le2R^2\sigma_j$. We also have
+$f'(y)\le f'(x')<s'(z)\le f'(y')$, and therefore $0<-G'\le2R^2\sigma_j'$. By \eqref{eq:residue} the numbers $G/\sigma_j$ and $G'/\sigma_j'$ almost agree modulo $M$. Since they are smaller than $M/4$ in absolute value and $G\ge0>G'$, both must be close to $0$. We now use the recorded bit to show that one of them is not.
+
+If $s(z)\le(f(x)+f(y))/2$, then $G\ge f(x')-f(x)$. The remaining gap satisfies
+$f(y')-f(x')\le R^2(f(y)-f(x))\le R^2(f(x')-f(x))$. Hence $G\ge(f(y')-f(x))/(R^2+1)\ge\sigma_j/(R^2+1)$.
+Otherwise the bit says $s'(z)>(f'(x')+f'(y'))/2$. Then $-G'\ge f'(y')-f'(y)$, and in the same way
+$-G'\ge\sigma_j'/(R^2+1)$.
+In both cases $1/(R^2+1)\le G/\sigma_j-G'/\sigma_j'\le4R^2$. This contradicts \eqref{eq:residue}, since
+the next multiple of $M=8(R^2+1)$ after $0$ is more than $4R^2+1$.
+\end{proof}
+
+\subsection{Counting outputs}
+
+\begin{proof}\textbf{of the upper bound in Theorem~\ref{thm:main}}\enspace
+Let $V$ prompts be shattered. Since the claimed bound is at least of order $d$, we may assume $V\ge d+1$. Fix a
+description. By Lemma~\ref{lem:tables} each old state $z$ has at most $6k+2$ possible tables, and each of them is $1$ exactly on the masks above a cut of the same order. So they form a chain, and one mask for every two neighbours in it is enough to tell them apart. Let $X(z)$ be a set of at most $6k+1$ such masks.
+
+We run all prompts segment by segment. The $V$ states at the start of a segment are known and give $Vk$ old states $z$, one for each prompt and step. We evaluate the table of each $z$ on $X(z)$. The results identify all tables and hence all new bits. Once the description and the results
+of the earlier segments are fixed, the old states $z$ and the sets $X(z)$ no longer depend on $w$. So the results are the values of at most
+$Vk(6k+1)$ fixed thresholds $\ind[f(x)-s(z)\ge0]$, which are affine in $w\in\RR^d$. By the standard count each choice of the earlier results leaves at most
+$(e\,Vk(6k+1)/(d+1))^{d+1}$ results for the next segment. All $\ceil{T/k}$ segments and all descriptions together give
+\[
+ 2^V\ \le\ 2^{O(dk\log(2d))}\pc{\frac{e\,Vk(6k+1)}{d+1}}^{(d+1)\ceil{T/k}} .
+\]
+We know $V=O(dT)$ from the simple count. For $k\le T$ this gives
+\begin{equation}\label{eq:tradeoff}
+ V\ =\ O\Bigl(d\,k\log(2d)+d\,\frac Tk\log(2T)\Bigr).
+\end{equation}
+
+The bound of order $d^2$ is $\VC(d,T)\le(d+1)^2$. For the other bound let $k$ be the square root of $T\log_2(2T)/\log_2(2d)$, rounded up. Since $\log_2(2T)\le T$, we have $k\le T$. If $k\le d$ and
+$T\log_2(2T)\ge\log_2(2d)$, then $k$ is at most twice the square root, and \eqref{eq:tradeoff} gives the claim. If $k>d$, then
+the claimed bound is at least of order $d^2$. If $T\log_2(2T)<\log_2(2d)$, then $dT\le d\sqrt{T\log_2(2d)}$, and the claim follows from
+$\VC(d,T)=O(dT)$.
+\end{proof}

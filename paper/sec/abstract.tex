@@ -1,0 +1,9 @@
+\begin{abstract}
+A language model answers a prompt by applying one rule many times and can be trained on final answers alone. We study how many examples are then needed for a linear threshold that reads the last $d$ bits and appends the next one.
+Recent work showed that its VC dimension has order $d^2$ once the rule runs for at least $d^2$ steps, long after the prompt
+has left its memory. We determine the VC dimension for every number of steps, up to logarithmic factors. It grows like $d$ times
+the square root of the number of steps until it reaches $d^2$, and after exactly $d$ steps it has order $d^{3/2}\log d$. For the lower bound
+we hide labels in the digits of long numbers and construct a rule that reads $m$ digits of a number in about $m^2$ steps.
+For weights with $b$ bits the VC dimension has order $bd$ as long as $bd$ is below our lower bound for arbitrary weights.
+Both main theorems are checked in Lean.
+\end{abstract}

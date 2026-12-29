@@ -1,0 +1,430 @@
+\section{The full lower bound}\label{app:full}
+
+This appendix proves the lower bound of Theorem~\ref{thm:main} with the help of Lemmas~\ref{lem:scalar} and~\ref{lem:simple}. As before $\tau=\min\Set{T,d^2}$ and
+$\rho=\min\Set{\tau,d^2/\tau}$.
+
+\begin{proposition}\label{prop:full}
+There is an absolute constant $C$ such that $d\sqrt\tau\,\log_2(2\rho)\le C\,\VC(d,T)$ for all $d,T\ge1$.
+\end{proposition}
+
+\subsection{Overview}\label{sec:fullplan}
+
+\paragraph{Numbers and digits.} The program is a threshold system as in Section~\ref{sec:channels} and works as described in Section~\ref{sec:steps}. The weights store one number
+\[
+ \theta=\sum_{j=1}^{m}a_jv_j,\qquad a_j\in\Set{0,\dots,q-1},\quad
+ v_j=q^{m-j},
+\]
+for each of about $d$ \emph{rows}. A prompt names a row, one of its digits and one bit of this digit. The program finds the digits of the row one after another. Once $a_1,\dots,a_{j-1}$ are known, $a_j$ is the number of
+$i\in\Set{1,\dots,q-1}$ with
+\begin{equation}\label{eq:comparefull}
+ \theta-\sum_{h<j}a_hv_h\ \ge\ i\,v_j .
+\end{equation}
+These $q-1$ comparisons are made side by side in one \emph{block}. The units of time are, from short to long, the frame, the block, the layer, the round, the epoch and the \emph{pass}, and each unit consists of units of the kind before it. The position of a frame in its block is called its \emph{offset}. For $T\le d$ a single pass is enough.
+
+\paragraph{The life of a digit.} We now follow a digit through its epoch (Figure~\ref{fig:epoch}). It is found by the comparisons in the first block of its round. They form the channel $\ch Y$. In the same round the digit is written twice, as marks in the channel $\ch M$ and as a copy in the channel $\ch C$. The marks can be read at once, but only by the later comparisons of the same epoch. After the comparison rounds of the epoch the copies of all its digits are repeated in the
+channel $\ch Z$. These \emph{replays} can be read by the comparisons of all later epochs, and every later pass repeats them. So every comparison meets every earlier digit in exactly one form. Table~\ref{tab:reads} shows how the left side of \eqref{eq:comparefull} comes together.
+
+\begin{table}[ht]
+\caption{What the comparisons for the digit $a_j$ read.}
+\label{tab:reads}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Channel & What it shows & Contribution\\
+\midrule
+$\ch R$ & the row that the prompt names & $\theta$\\
+$\ch M$, marks & the digits $a_h$ with $h<j$ from the same epoch of the same pass & $-a_hv_h$ for each\\
+$\ch Z$, replays & all other digits $a_h$ with $h<j$ & $-a_hv_h$ for each\\
+$\ch S$ and $\ch E$ & the time, and the places that the prompt allows & select these comparisons\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What a rule can know.} We number the frames such that the lag of a weight shows the differences of all coordinates of two frames, namely the pass, the epoch, the round, the layer, the block and the offset. Whatever does not follow from these differences has to come from the prompt. The prompt contains a start bit, which shows the time and therefore also the frames in which each rule has to act. In addition the prompt \emph{enables} the frames in which
+its row can be compared.
+
+\paragraph{Hyperplanes.} We will use Lemma~\ref{lem:read} three times, in the following general form. A \emph{parallel class} of a finite vector space consists of all translates of
+one subspace of codimension one.
+
+\begin{lemma}\label{lem:planes}
+Let $F$ be a finite field and let $D\ge2$. Give every hyperplane $H$ of $F^D$ a
+number $\theta_H$ such that the numbers in each parallel class add up to zero.
+Put $W(x)=\sum_{H\ni x}\theta_H$. Then
+\[
+ \sum_{x\in H}W(x)=\abs F^{D-1}\theta_H\qquad\text{for every hyperplane }H.
+\]
+\end{lemma}
+
+\begin{proof}
+The left side is $\sum_{H'}\theta_{H'}\abs{H\cap H'}$. The term $H'=H$ is
+$\abs F^{D-1}\theta_H$. The other hyperplanes parallel to $H$ do not meet $H$.
+Since the hyperplanes of another parallel class all meet $H$ in
+$\abs F^{D-2}$ points, such a class contributes zero.
+\end{proof}
+
+\subsection{Places and passes}\label{sec:places}
+
+Let $p\ge3$ be a prime, let $q$ be the largest power of two with $q\le p$, and let $\FF=\Set{0,\dots,p-1}$ be the field with $p$ elements. Put $P=p^3$, and let $\KK$ be the field with $P$ elements. We choose a basis of $\KK$ over $\FF$ and write the
+elements of $\KK$ as $u=(u_1,u_2,u_3)\in\FF^3$. Put $\abs u=u_1+2p\,u_2+4p^2u_3$, so that $0\le\abs u<4P$. Let $J\ge1$ be the number
+of passes.
+
+A \emph{place} has the coordinates listed in Table~\ref{tab:places}, and it is the number
+\begin{equation}\label{eq:place}
+ \abs u+Qs+\Lambda l+L\bigl(\abs x+Q\abs y+Q^2\zeta+4Q^2\abs c\bigr)\ <\ B=4Q^3L=2^{18}JP^6 .
+\end{equation}
+Every unit in the table is at least twice as large as necessary. As in \eqref{eq:nocarry}, the difference of two places determines the differences
+of all coordinates. The block and the layer say where a digit is stored, and the round and the epoch say when it was found. The offset is the freedom that we need for the sums over planes.
+
+\begin{table}[t]
+\caption{The coordinates of a place.}
+\label{tab:places}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Coordinate & Values & Unit & Meaning\\
+\midrule
+$u$ & $\KK=\FF^3$ & $1$ & offset in a block\\
+$s$ & $0,\dots,4P^2-1$ & $Q=8P$ & block of a layer\\
+$l$ & $0,\dots,J-1$ & $\Lambda=8P^2Q$ & layer of a round\\
+$x$ and $y$ & $\KK$ & $L=2J\Lambda$ and $QL$ & round of an epoch\\
+$\zeta$ & $0,1$ & $Q^2L$ & comparison round or replay round\\
+$c$ & $\KK$ & $4Q^2L$ & epoch\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+So every epoch has a \emph{comparison round} $(x,y)$ and a \emph{replay round} $(x,y)$ for all $x,y\in\KK$, and its comparison rounds come first.
+Figure~\ref{fig:epoch} shows how the blocks of a layer are used. The comparisons are made in block~$0$. The blocks $1,\dots,P^2$ belong to the pairs in
+$\KK^2$, in an order that is the same everywhere, and we speak of the block $(x,y)$. The blocks $P^2+1,\dots,3P^2$ will serve for the current epoch, and some of the last blocks will hold the answer.
+
+Fix an integer $g\ge2$ and put $G=gB$. For $0\le\lambda<J$ the \emph{pass} $\lambda$ consists of the frames $\lambda G,\dots,(\lambda+1)G-1$, and frame $\lambda G+n$ is called
+\emph{frame $n$ of pass $\lambda$}. All digits are found and written at places of a pass. Every place is smaller than $B/2$, and the other frames of a pass only make room for the shifts of the rows.
+The window is $\Delta=G+B$. Since $g\ge2$, a lag of at most $\Delta$ between places of two passes tells whether the passes are equal or consecutive, and it determines the differences of all coordinates.
+
+All comparisons are made in layer $0$. Pass $\lambda$ writes the digits that it finds to layer $\lambda$. So the layer of a bit tells the pass that has found the
+digit.
+
+A pass has $P$ epochs with $2P^2$ rounds each. We will use about half of the epochs, and in these about half of the comparison rounds find a digit. A round has $J$ layers with about $P^2$ blocks of
+about $P$ frames each. So a pass finds about $P^3$ digits, and $B$ is about $JP^6$. For bounded $g$ this means that $J$ passes find about $JP^3$ digits in about $J^2P^6$ frames.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.0228\linewidth,y=0.62cm,font=\footnotesize,>=stealth]
+\tikzset{on/.style={fill=black!12},seen/.style={fill=refink!30},rd/.style={->,thick}}
+\draw[on] (4,9) rectangle (21,9.9); \node at (12.5,9.45) {comparison rounds of epoch $c$};
+\draw (21,9) rectangle (38,9.9); \node at (29.5,9.45) {replay rounds of epoch $c$};
+\draw[dashed] (15,9) -- (0,6); \draw[dashed] (15.6,9) -- (42,6);
+\draw[on] (0,5.1) rectangle (4,6); \node at (2,5.55) {$\ch Y$};
+\draw (4,5.1) rectangle (17,6); \draw[on] (9,5.1) rectangle (11,6); \node at (10,5.55) {$\ch C$};
+\draw[seen] (17,5.1) rectangle (36,6); \node at (26.5,5.55) {$\ch M$: a block for every cell};
+\draw[on] (36,5.1) rectangle (40,6); \node at (38,5.55) {$\ch O$};
+\draw (40,5.1) rectangle (42,6);
+\node[anchor=north,font=\scriptsize] at (2,5.1) {$0$};
+\node[anchor=north,font=\scriptsize] at (10,5.1) {$(x,y)$};
+\foreach \x/\t in {4.8/1,19.2/{P^2+1}} \node[anchor=north,font=\scriptsize] at (\x,5.1) {$\t$};
+\node[anchor=north,font=\scriptsize] at (38,5.1) {$3P^2+1$};
+\draw[rd] (2.6,6) to[bend left=22] (10,6);
+\draw[rd] (2,6) to[bend left=13] (26.5,6);
+\draw[rd] (1.4,6) to[bend left=12] (38,6);
+\draw (0,1.6) rectangle (42,2.5);
+\draw[seen] (4,1.6) rectangle (17,2.5); \node at (10.5,2.05) {$\ch Z$: a block for every pair};
+\node[anchor=west] at (17.6,2.05) {replay round $(x'',cx'')$};
+\node[anchor=west] at (17.6,3.75) {comparison round $(x,y)$};
+\draw[rd] (10,4.3) -- (10,2.5);
+\node[anchor=west] at (10.2,3.2) {$P$ times};
+\end{tikzpicture}
+\caption{An epoch, the blocks of a comparison round and the blocks of a replay round, for a single pass. Arrows show how a digit is written. Blue marks what later
+comparisons read. The comparisons of the same epoch read $\ch M$. The comparisons of later epochs read $\ch Z$.}
+\label{fig:epoch}
+\end{figure}
+
+\subsection{Slots and rows}\label{sec:slots}
+
+\paragraph{Epochs.} For $c=(c_1,c_2,c_3)\in\KK$ let $H_c$ be the plane $c_1u_1+u_2+c_2u_3=c_3$ in $\FF^3$, and let $H_c^0$ be the parallel plane through
+$0$. An epoch $c$ will have two roles. It is the slope of a line in $\KK^2$ for the replays, and it gives the plane $H_c$ for the marks. We only use the epochs in
+\[
+ \mathcal C=\Set{c\in\KK:\ 0\le c_2<(p-1)/2,\ c_3\ne0}.
+\]
+The planes $H_c$ with $c\in\mathcal C$ are different from each other and do not contain $0$. We have $\abs{\mathcal C}=p(p-1)^2/2$, and so
+$2P/9\le\abs{\mathcal C}\le P/2$.
+
+\paragraph{Slots.} We call a pair $(x,y)\in\KK^2$ \emph{admissible} if $y\ne cx$ for all $c\in\mathcal C$. The pairs $(x,\gamma x)$ with $x\ne0$ and
+$\gamma\notin\mathcal C$ are admissible, so there are at least $(P-1)P/2\ge P^2/3$ admissible pairs. For $c\in\mathcal C$ and an admissible pair $(x,y)$ the comparison round
+$(x,y)$ of epoch $c$ is called the \emph{slot} $(c,x,y)$. There are $m_1\ge2P^3/27$ slots. Every slot finds one digit in every pass, so a row has $m=Jm_1$ digits. We
+number them in the order of time. If digit $j$ belongs to the slot $(c,x,y)$ of pass $\lambda$, we also write $v_{\lambda cxy}$ for $v_j$. We put $v_{\lambda cxy}=0$ if
+$(c,x,y)$ is not a slot.
+
+\paragraph{Rows.} The \emph{position} of a comparison is $r=(u,x,y,c)\in\KK^4=\FF^{12}$, and its place is
+\[
+ n(r)=\abs u+L\bigl(\abs x+Q\abs y+4Q^2\abs c\bigr).
+\]
+A row is a pair $(\kappa,H)$ of a shift and a hyperplane. The shift is $\kappa=Qs+\Lambda l+Bk$ with $0\le s<4P^2$, $0\le l<J$ and $1\le k\le g$. The hyperplane is
+$H=\Set{r\in\FF^{12}:\alpha\cdot r=1}$, where $\alpha_3\ne\gamma\alpha_2$ for $0\le\gamma<(p-1)/2$. It consists of positions, while the planes $H_c$ consist of offsets. Let $H^0$ be the parallel hyperplane $\alpha\cdot r=0$. A row only uses comparisons at positions in $H^0$. There are
+$(p-1)(p+3)/2\ge p^2/2$ choices of $(\alpha_2,\alpha_3)$, and hence at least $P^4/2$ choices of $H$. For every such $H$, every slot $(c,x,y)$ and every $i\in\FF$,
+\begin{equation}\label{eq:offsets2}
+ \text{exactly one offset $u$ satisfies }u_1=i,\quad u\in H_c^0,\quad(u,x,y,c)\in H^0,
+\end{equation}
+because the vectors $(1,0,0)$, $(c_1,1,c_2)$ and $(\alpha_1,\alpha_2,\alpha_3)$ are linearly independent. For $1\le i<q$ the comparison with $iv_j$ is made at this offset. This is
+why offsets have three coordinates. One equation comes from the row and one from the epoch, and one coordinate is left for the number $i$.
+
+\paragraph{The weights of the rows.} Let $\theta_{\kappa,H}$ be the number of the row $(\kappa,H)$. For each $\kappa$ we extend these numbers
+to all hyperplanes of $\FF^{12}$ such that Lemma~\ref{lem:planes} applies. The hyperplanes through $0$ balance their classes, and all other
+new values are $0$. The \emph{row channel} $\ch R$ repeats its bits in every pass. It is $1$ in frame $n$ exactly if it is $1$ in frame $n-G$. In the rule of the comparisons it has the weight
+\begin{equation}\label{eq:rowweight}
+ p^{-11}\sum_{H\ni r}\theta_{\kappa,H}\quad\text{at the lag }n(r)+\kappa,\qquad\text{for every shift $\kappa$ and every }r\in\FF^{12}.
+\end{equation}
+A prompt that names the row $(\kappa,H)$ sets $\ch R$ to $1$ in the frames $n<0$ that differ by a multiple of $G$ from $n(r')-n(r)-\kappa$ for some positions with $r-r'\in H$.
+
+The frame $n(r')-n(r)-\kappa$ tells $\kappa$ and $r-r'$, even up to multiples of $G$. We see this in two steps. Up to a multiple of $B$ the frame is the difference of the two places $n(r')$ and $n(r)+\kappa-Bk$. Such a difference has absolute value below $B/2$, so it is known if the frame is known modulo $B$. It determines $r-r'$ and the numbers $s$ and $l$. Then the frame modulo $G=gB$ determines $k$ modulo $g$, and $1\le k\le g$.
+
+Now consider a comparison at a position $r'\in H^0$. The weight at the lag $n(r)+\kappa'$ meets a one exactly if $\kappa'=\kappa$ and $r-r'\in H$, and the latter means $r\in H$. By Lemma~\ref{lem:planes} the comparison receives $\theta_{\kappa,H}$ in every pass.
+
+\subsection{Finished epochs}\label{sec:replays}
+
+In this section and the next one we consider the digits that one pass $\lambda$ finds. All their bits outside block $0$ lie in layer $\lambda$. We write $v_{cxy}$ for
+$v_{\lambda cxy}$. For a prompt that names the row $(\kappa,H)$ we call the offsets \eqref{eq:offsets2} with $1\le i<q$ \emph{enabled}, because the rules will allow comparisons only there. We say that a slot \emph{shows} the digit $a$ if its block $0$ in layer $0$ has ones of the comparison channel $\ch Y$ exactly at the enabled offsets with
+$1\le u_1\le a$.
+
+A slot $(c,x,y)$ copies its comparisons to the block $(x,y)$ of the same round. This is the channel $\ch C$. After the comparison rounds of epoch $c$, the replay rounds
+$(x'',cx'')$ with $x''\in\KK$ copy all these blocks once more. This is the channel $\ch Z$. In such a round we have $\ch Z=1$ at an offset of a block exactly if
+$\ch C=1$ at the same offset of the same block in some comparison round of this epoch. In all other replay rounds $\ch Z$ is $0$.
+
+A later comparison sees the replays of the slot $(c,x',y')$. The lag shows the block $(x',y')$. Of the rounds and of the epochs it shows only the differences, so it does not tell which epoch $c$ is. But the
+replays lie on the line $Y=cX$ in the plane of the rounds, so the epoch is the slope of a line (middle of Figure~\ref{fig:replay}). We use the function
+\begin{equation}\label{eq:replayweight}
+ \Psi_{x'y'}(X,Y)=\sum_{c\in\mathcal C}v_{cx'y'}\bigl(1-P\,\ind[Y=cX]\bigr),\qquad(X,Y)\in\KK^2 .
+\end{equation}
+This is the function $W$ of Lemma~\ref{lem:planes} for $\KK^2$, in which the line $Y=cX+b$ with $c\in\mathcal C$ has the number $v_{cx'y'}$ if $b\ne0$ and the
+number $-(P-1)v_{cx'y'}$ if $b=0$. A comparison in the round $(x,y)$ of pass $\lambda$ or of a later pass gives the weight
+\[
+ -P^{-1}\,\Psi_{x'y'}(x-x'',y-y'')
+\]
+to every bit of $\ch Z$ in the block $(x',y')$ of layer $\lambda$ of a replay round $(x'',y'')$.
+
+\begin{lemma}\label{lem:replays}
+Let $h$ be the digit of the slot $(c',x',y')$, and suppose that this slot shows $a_h$. If a comparison in a slot sees all replays of this digit once, then they
+contribute $-a_hv_h$ to it.
+\end{lemma}
+
+\begin{proof}
+In the comparison rounds of epoch $c'$ only the slot $(c',x',y')$ writes into the block $(x',y')$. So in each replay round $(x'',c'x'')$ this block has exactly
+$a_h$ ones of $\ch Z$. Let the comparison be in the slot $(c,x,y)$. The points $(x-x'',y-c'x'')$ with $x''\in\KK$ form the line of slope $c'$ through $(x,y)$. This line does not
+contain $0$, because $(x,y)$ is admissible. By Lemma~\ref{lem:planes} the numbers $\Psi_{x'y'}(x-x'',y-c'x'')$ add up to $Pv_{c'x'y'}=Pv_h$.
+\end{proof}
+
+\subsection{The current epoch}\label{sec:marks}
+
+The digits of the current epoch are needed before they are replayed. Such a digit is written in one round only, and this round has to show the slot, the epoch and the
+value of the digit. The offsets of the ones will show the epoch, and their blocks will show the slot and the value.
+
+\paragraph{The epoch.} All comparisons in epoch $c$ have their offsets $u$ in the plane $H_c^0$. Suppose that a slot of this epoch puts ones at all offsets $u'$ with
+$-u'\in H_c$ of some block. A later comparison of the epoch sees them at the differences $u-u'$, and these form the plane $u+H_c=H_c$. So the comparison sees the plane of its own
+epoch, wherever its offset lies in $H_c^0$, and we can use Lemma~\ref{lem:planes} as we did for the rows.
+
+\paragraph{The value.} This uses up the offsets, so the value of the digit has to be shown by the choice of the blocks. With separate blocks for all slots and values we would need about $qP^2$
+blocks, and a layer has only $4P^2$. So the slots have to share the blocks. For this we use the points and the lines of a plane, which only serve as names for blocks and have nothing to do with the plane of the rounds. A \emph{cell} is a point of $\KK^2$ or a line $Y=aX+b$ in $\KK^2$. There
+are $2P^2$ cells. We number them once and for all, and the block $P^2+z$ belongs to the cell $z$.
+
+\begin{lemma}\label{lem:cells}
+Let $v$ assign a number to each of these lines. Give the cell of a line $\ell$ the
+weight $v(\ell)$ and the cell of a point $\pi$ the weight $-\sum_{\ell\ni\pi}v(\ell)$. If $\pi$ lies on $\ell$, then the
+weights of $\pi$ and of all lines through $\pi$ other than $\ell$ add up to $-v(\ell)$.
+\end{lemma}
+
+\begin{proof}
+The lines other than $\ell$ cancel their terms in the weight of $\pi$.
+\end{proof}
+
+For $\pi\in\ell$ let $S(\ell,\pi)$ be the set of cells in the lemma. The sets $S(\ell,\pi)$ for different points $\pi$ of the same line are disjoint,
+because two lines share at most one point. So $q-1$ points on a line give $q-1$ disjoint sets of cells with the same total weight. We show the digit $a$ by filling
+$a$ of these sets. The right part of Figure~\ref{fig:replay} shows two of them.
+
+\paragraph{The marks.} Fix distinct elements $\xi_1,\dots,\xi_{q-1}$ of $\KK$. The slot $(c,x,y)$ uses the line $Y=xX+y$ and its points with $X=\xi_i$. For
+$1\le i<q$ let $S_{xy,i}$ be the set of cells for this line and its $i$-th point. The marks form the channel $\ch M$. If the slot has at least $i$ ones in its block $0$, then it sets $\ch M$ to $1$ at
+all offsets $u'$ with $-u'\in H_c$ of the blocks $P^2+z$ with $z\in S_{xy,i}$.
+
+Let $w_c(z)$ be the weight of the cell $z$ in Lemma~\ref{lem:cells} if every line $Y=xX+y$ has the number $v_{cxy}$. We use the function
+\begin{equation}\label{eq:markweight}
+ \Phi_z(u)=\sum_{c\in\mathcal C}w_c(z)\bigl(\ind[u\in H_c]-\ind[u\in H_c^0]\bigr),\qquad u\in\FF^3 .
+\end{equation}
+This is the function $W$ of Lemma~\ref{lem:planes} for $\FF^3$, in which the plane $H_c$ with $c\in\mathcal C$ has the number $w_c(z)$ and the planes through
+$0$ balance their classes. A comparison at offset $u$ gives the weight
+\[
+ p^{-2}\,\Phi_z(u-u')
+\]
+to every bit of $\ch M$ at the offset $u'$ of the block $P^2+z$ in an earlier round of the same epoch and pass. It does not read the marks of other epochs, which the lag recognizes.
+
+\begin{lemma}\label{lem:marks}
+Let $h$ be the digit of the slot $(c,x',y')$, and suppose that this slot shows $a_h$. Then the marks of this digit contribute $-a_hv_h$ to every
+later comparison in epoch $c$ of the same pass whose offset $u$ lies in $H_c^0$.
+\end{lemma}
+
+\begin{proof}
+The slot has marks in the block $P^2+z$ exactly if $z$ lies in one of the disjoint sets $S_{x'y',1},\dots,S_{x'y',a_h}$. For such a $z$ the differences $u-u'$ form the plane
+$H_c$. By Lemma~\ref{lem:planes} the numbers $\Phi_z(u-u')$ add up to $p^2w_c(z)$. By Lemma~\ref{lem:cells} the weights $w_c(z)$ in each set $S_{x'y',i}$ add up to $-v_{cx'y'}=-v_h$.
+\end{proof}
+
+\subsection{Later passes}\label{sec:passes}
+
+The window is only a little longer than a pass. So a pass sees the places of the pass before it, but it does not see those of earlier passes.
+
+\paragraph{Repeated replays.} In addition to the rule above, $\ch Z$ is $1$ in frame $n$ if it is $1$ in frame $n-G$. So the replays of pass $\lambda$ stand at the same places,
+in layer $\lambda$, in pass $\lambda$ and in all later passes (Figure~\ref{fig:passes}).
+
+\paragraph{The start channel.} The later passes use other numbers $v_j$ and write to other layers, although the rules \eqref{eq:system} are the same at all times. The \emph{start channel} $\ch S$ tells the passes apart. It will be $1$ exactly in the frames
+\[
+ \lambda(G+\Lambda)-1,\qquad 0\le\lambda<J .
+\]
+Its rule is that $\ch S=1$ in frame $n$ if $\ch S=1$ in frame $n-G-\Lambda$ and frame $n$ is enabled. The prompt sets $\ch S$ to $1$ in frame $-1$ only. The enable channel $\ch E$ repeats its bits as
+$\ch R$ does, and a frame $n$ is \emph{enabled} if $\ch E=1$ in frame $n-G$. So a prompt enables a frame in all passes or in none. It enables the frames $i\Lambda-1$ with $1\le i<J$. No place has such a number, because these frames
+lie at the end of a layer, which is not used. So the start bit moves by one layer from pass to pass. After the last pass its next place would be frame $J\Lambda-1$ of a further pass. This frame is not enabled, and $\ch S$ stays $0$ from then on.
+
+A weight of $\ch S$ at the lag $\delta$ acts exactly in the frames $\lambda(G+\Lambda)+\delta-1$ with $0\le\lambda<J$. Let $f$ be a place in layer $0$ of an epoch $c\in\mathcal C$. We use two kinds
+of lags.
+\begin{itemize}
+\item[(a)] The weight at the lag $f+1$ acts in every pass $\lambda$ at the place $f+\lambda\Lambda$. This is the place $f$ moved to layer $\lambda$. We need these lags for the rules that write to
+ layer $\lambda$.
+\item[(b)] The weight at the lag $f+1-\mu\Lambda$ with $0\le\mu<J$ acts in pass $\mu$ at the place $f$. In every other pass $\lambda$ it acts in frame $f+(\lambda-\mu)\Lambda$, which does not lie in
+ layer $0$ of any round. For example, for $J=3$ and $\mu=1$ it acts in the frames $f-\Lambda$, $f$ and $f+\Lambda$ of the passes $0$, $1$ and $2$, and only the second one lies in layer $0$. We need these lags for the comparisons, which stay in layer $0$ and use other numbers $v_j$ in every pass.
+\end{itemize}
+These lags are positive, because $c\ne0$. Different pairs $(f,\mu)$ have different lags in (b), since $f$ lies in layer $0$. All these lags are smaller than $B$, and the ones of $\ch S$ are further apart. So
+at most one of these weights acts in a frame.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.0228\linewidth,y=0.98cm,font=\footnotesize,>=stealth]
+\foreach \r in {0,1,2} {
+  \node[left] at (-0.4,-\r+0.27) {pass $\r$};
+  \draw (0,-\r) -- (38.6,-\r);
+  \foreach \o in {0,12.2,26} \foreach \l in {0,1,2} \draw (\o+2.1*\l,-\r) rectangle (\o+2.1*\l+2.1,-\r+0.54);
+  \foreach \o in {12.2,26} \draw (\o+6.3,-\r) rectangle (\o+12.6,-\r+0.54);
+  \fill[refink!45] (12.2+2.1*\r,-\r) rectangle (12.2+2.1*\r+2.1,-\r+0.54);
+  \draw (12.2+2.1*\r,-\r) rectangle (12.2+2.1*\r+2.1,-\r+0.54);
+  \fill[black!75] (12.2,-\r) rectangle (12.62,-\r+0.54);
+  \fill[refink] (2.1*\r-0.02,-\r+0.27) circle (2.3pt);
+  \draw[->,refink,thick] (2.1*\r+0.1,-\r+0.4) to[bend left=11] (12.2+2.1*\r+0.9,-\r+0.56);}
+\foreach \r in {0,1,2} \foreach \l in {0,...,\r} {
+  \pgfmathtruncatemacro{\new}{\l==\r?45:18}
+  \draw[fill=refink!\new] (26+2.1*\l,-\r) rectangle (26+2.1*\l+2.1,-\r+0.54);}
+\foreach \o in {0,12.2,26} \foreach \l in {0,1,2} \node[font=\scriptsize] at (\o+2.1*\l+1.05,-2.25) {$\l$};
+\node at (18.5,1.02) {a comparison round};
+\node at (32.3,1.02) {a replay round};
+\end{tikzpicture}
+\caption{The layers $0,1,2$ of three rounds in the passes $0,1,2$. Equal places stand below each other. In a comparison round all passes compare in layer $0$ (black), and pass $\lambda$ writes to
+layer $\lambda$. In a replay round pass $\lambda$ adds layer $\lambda$ and repeats the layers below. The dot is the start bit. Its distance to layer $\lambda$ is the same in every pass.}
+\label{fig:passes}
+\end{figure}
+
+\subsection{The program}\label{sec:program}
+
+Table~\ref{tab:full} lists the other rules. The active frames depend only on the time. Whether a frame is enabled depends on the prompt. The channel $\ch O$ produces the answer once, and $\ch X$ keeps it until the end. Bit $\nu$ of a digit is its binary digit with the value $2^\nu$. The prompt that asks for bit $\nu$ of the digit $a_j$ of the row $(\kappa,H)$ sets
+$\ch R$ and $\ch S$ as described above. It enables the following frames of every pass, and all its other bits are $0$:
+\begin{itemize}
+\item the frames $i\Lambda-1$ with $1\le i<J$,
+\item the offsets \eqref{eq:offsets2} with $1\le i<q$ in block $0$ of layer $0$ of every slot,
+\item offset $0$ in block $3P^2+1+\nu$ of layer $\lambda$ of the slot of digit $j$, where $\lambda$ is the pass of digit $j$.
+\end{itemize}
+
+\begin{table}[t]
+\caption{The rules of the full program in pass $\lambda$. In the active frames a channel is $1$ exactly if the condition holds. In all other frames it is $0$. The channel $\ch Z$ is
+also $1$ if it was $1$ a pass earlier, that is, $G$ frames before.}
+\label{tab:full}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\defaultaddspace}{3pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.40\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}@{}}
+\toprule
+Channel & Active frames & Condition\\
+\midrule
+$\ch Y$, comparisons & block $0$ of layer $0$ of a slot $(c,x,y)$, offsets $u$ with $1\le u_1<q$ &
+ the frame is enabled, and the number of the row and the contributions of the marks and replays add up to at least $u_1v_{\lambda cxy}$\\\addlinespace
+$\ch C$, copies & block $(x,y)$ of layer $\lambda$ of a slot $(c,x,y)$, every offset & $\ch Y=1$ at the same offset of block $0$ of layer $0$ of this round\\\addlinespace
+$\ch M$, marks & block $P^2+z$ of layer $\lambda$ of a slot $(c,x,y)$ for the cells $z\in S_{xy,i}$ with $1\le i<q$, offsets $u$ with $-u\in H_c$ &
+ $\ch Y$ has at least $i$ ones in this round\\\addlinespace
+$\ch Z$, replays & replay rounds $(x,cx)$ of the epochs $c\in\mathcal C$, blocks $1,\dots,P^2$ of layer $\lambda$, every offset &
+ $\ch C=1$ at the same offset of the same block and layer in some comparison round of this epoch\\\addlinespace
+$\ch O$, answer & block $3P^2+1+\nu$ of layer $\lambda$ of a slot with $0\le\nu<\log_2q$, offset $0$ &
+ the frame is enabled, and bit $\nu$ of the digit that this slot shows is $1$\\\addlinespace
+$\ch X$, output & every frame & $\ch O$ or $\ch X$ is $1$ in the previous frame\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:rules}
+All nine channels follow rules of the form \eqref{eq:system}.
+\end{lemma}
+
+\begin{proof}
+The channels $\ch R$ and $\ch E$ read themselves at the lag $G$. The channel $\ch S$ reads itself at the lag $G+\Lambda$ and $\ch E$ at the lag $G$ with weight $1$, and it has the threshold $2$. The channel $\ch X$ reads $\ch O$ and
+itself at the lag $1$.
+
+\emph{The conditions.} For the other five channels we first write the condition as $\Sigma\ge t$, where $\Sigma$ is a weighted sum of bits. The number $t$ may depend on the frame, because it will enter
+through the weights of $\ch S$. The weights in $\Sigma$ have to be functions of the lag. The lag determines the differences of the
+coordinates between the frame of the rule and the bit that is read. We check for every rule that these differences determine the weight.
+\begin{itemize}
+\item \emph{Copies, marks and answer.} These rules read $\ch Y$ in the same round. All ones of $\ch Y$ lie in block $0$ of layer $0$, so the lag gives the block and the layer of the frame and the difference of the offsets.
+ For $\ch C$ the weight is $1$ if the offsets are equal, and $t=1$. For $\ch M$ all weights are $1$, and $t=i$. For $\ch O$ the frame has offset $0$, so the lag gives $\nu$ and the offset $u$ of the bit. The weight is
+ bit $\nu$ of $u_1$ minus bit $\nu$ of $u_1-1$, and $t=1$. A slot that shows $a$ has ones with $u_1=1,\dots,a$, so these weights add up to bit $\nu$ of $a$.
+\item \emph{Replays.} The rule reads $\ch C$ in the comparison rounds of the same epoch at the same offset, block and layer. The weight is $1$, and $t=1$.
+\item \emph{Comparisons.} The weights of $\ch R$, $\ch M$ and $\ch Z$ were given above. The marks are read in the same pass and epoch, and the replays are read at the lags smaller than $G$. The comparison is in block $0$ of layer $0$ of a
+ comparison round. So the lag gives the layer and the block of the bit that is read, and it gives the difference of the rounds and of the offsets. In layer $l$ the functions $\Phi_z$ and $\Psi_{x'y'}$ are formed with the numbers
+ $v_{lcxy}$.
+\end{itemize}
+
+\emph{The active frames.} Let $U$ be an integer that is larger than $\abs t$ plus the sum of the absolute values of the weights in $\Sigma$, for all five rules. The rules get the following further weights.
+\begin{itemize}
+\item \emph{Copies, marks and replays.} The threshold is $U$, and $\ch S$ has the weight $U-t$ at the lags (a) for the places $f$ of the active frames in layer $0$. In addition $\ch Z$ reads itself at the lag $G$ with weight $U$.
+ Since no weight of this rule is negative, a one is repeated in every pass.
+\item \emph{Answer.} The threshold is $2U$. The weights are $U-t$ for $\ch S$ at the lags (a) and $U$ for $\ch E$ at the lag $G$.
+\item \emph{Comparisons.} The threshold is $2U$. The weights are $U-u_1v_{\mu cxy}$ for $\ch S$ at the lags (b) and $U$ for $\ch E$ at the lag $G$.
+\end{itemize}
+In an active frame, enabled if this is required, the additional weights leave the condition $\Sigma\ge t$. If the weight of $\ch S$ or a required weight of $\ch E$ is missing, the sum stays below the threshold, unless
+$\ch Z$ repeats a one. For the first two groups $\ch S$ acts in the active frames only. For the comparisons it also acts in the frames $f+(\lambda-\mu)\Lambda$ with $\lambda\ne\mu$, which lie in other layers. None of them is enabled. Modulo $\Lambda$ they are equal to $\abs u$ for the offset $u$ of $f$, and $1\le\abs u<Q$. The enabled
+frames outside layer $0$ are equal to $\Lambda-1$ or to $Q(3P^2+1+\nu)$ modulo $\Lambda$.
+\end{proof}
+
+\begin{lemma}\label{lem:exact}
+If the prompt names a row with the digits $a_1,\dots,a_m$, then for every $j$ the slot of digit $j$ shows $a_j$ in the pass of digit $j$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $j$. Let digit $j$ belong to the slot $(c,x,y)$ of pass $\lambda$, and consider an enabled comparison at offset $u$ in this slot and pass. Then $u\in H_c^0$. The digits from $j$ on
+have no marks or replays yet. Let $h<j$ be a digit of pass $\lambda'$.
+
+If $h$ belongs to the same pass and epoch as $j$, it has marks but no replays yet. By Lemma~\ref{lem:marks} it contributes $-a_hv_h$.
+
+Otherwise the replays of $h$ have already been written, and the comparison does not read its marks. Let $f$ be the place of the comparison and $f'$ the place of a replay. The comparison could read it in pass $\lambda$ at the lag $f-f'$ and in pass $\lambda-1$ at the lag $G+f-f'$. Exactly one of these lags lies between $1$ and $G-1$, and the replays are read only at such lags. So every replay place is seen exactly once, in pass $\lambda$ if $f'<f$ and in pass $\lambda-1$ if $f'>f$. The second case matters only for $\lambda'<\lambda$, because for $\lambda'=\lambda$ the epoch of $h$ comes before $c$. In both cases the replays of $h$ stand there in layer
+$\lambda'$, since they were repeated in every pass after $\lambda'$. By Lemma~\ref{lem:replays} they contribute $-a_hv_h$.
+
+The comparison therefore gives $1$ exactly if $\sum_{h\ge j}a_hv_h=\theta-\sum_{h<j}a_hv_h\ge u_1v_j$. This holds exactly if $a_j\ge u_1$, since $0\le\sum_{h>j}a_hv_h<v_j$.
+\end{proof}
+
+\subsection{Counting}\label{sec:count2}
+
+\begin{proof}\textbf{of Proposition~\ref{prop:full}}\enspace
+\emph{Parameters.} Up to constants and rounding we want $p^{18}=\rho$ and $J=\sqrt{\tau/\rho}$, and $g$ will be as large as the window allows. Let $A$ be the constant of Lemma~\ref{lem:scalar} for nine channels, and put $C_0=2^{22}A$. If $d$ or $T$ is smaller than $C_0\,3^{18}$, then $\sqrt\tau\log_2(2\rho)$ is bounded by an absolute constant,
+and a lower bound of order $d$ suffices. We have it by Lemma~\ref{lem:simple}. So let $d,T\ge C_0\,3^{18}$. Let $p$ be the largest prime with
+$C_0p^{18}\le\max\Set{\rho,C_0\,3^{18}}$. We have $\rho\le\min\Set{d,T}$, and hence $C_0p^{18}\le\min\Set{d,T}$. Let
+\[
+ J=1\ \text{ if }T\le d,\qquad J=\floor{\min\Set{\frac Td,\ \frac d{C_0p^{18}}}}\ \text{ if }T>d,\qquad g=\floor{\frac d{AB}}-2 .
+\]
+From $AB=2^{18}AJp^{18}=C_0Jp^{18}/16\le d/16$ we get $g\ge2$ and $gB\ge d/A-3B\ge d/(2A)$. All lags are at most $\Delta$, because $n(r)+\kappa<G+B/2$ and $\Lambda<B$. Moreover $A(\Delta+1)\le A(g+2)B\le d$, so Lemma~\ref{lem:scalar} applies.
+
+\emph{The end of the program.} We need
+\begin{equation}\label{eq:end}
+ A\bigl((J-1)G+B+1\bigr)\le T .
+\end{equation}
+For $J=1$ this holds because $A(B+1)\le2AB\le C_0p^{18}\le T$. For $J>1$ the left side is at most $JA(g+2)B\le Jd\le T$.
+
+\emph{The labels.} The prompts for all rows, digits and bits are shattered. To realize given labels, let bit $\nu$ of the digit $a_j$ of a row be the label of the prompt with these data. By
+Lemma~\ref{lem:exact} the channel $\ch O$ is $1$ in the enabled answer frame of the pass of digit $j$ exactly if the label is $1$. In all other frames it is $0$, since the enabled answer place is active in one pass only. So
+$\ch X$ holds the label in all frames $n\ge(J-1)G+B$. By Lemma~\ref{lem:scalar} and \eqref{eq:end} the output $z_T$ is the bit of $\ch X$ in a frame $n\ge T/A-1\ge(J-1)G+B$. Different prompts can have different labels, so the lemma maps them to different points.
+
+\emph{The number of prompts.} The number of rows is at least $4P^2Jg\cdot P^4/2=2^{-17}gB$, which is at least an absolute constant times $d$. Every row has $m\ge2JP^3/27$ digits with $\log_2q$ bits. Since there is a
+prime between $p$ and $2p$, we have $\rho<C_0(2p)^{18}$. So $P^3=p^9$ is at least an absolute constant times $\sqrt\rho$, and $\log_2q$ is at least an absolute constant times
+$\log_2(2\rho)$. It remains to see that $J\sqrt\rho$ is at least an absolute constant times $\sqrt\tau$. For $T\le d$ we have $\rho=\tau$. For $T>d$ we have $\rho=d^2/\tau$. From $C_0p^{18}\le C_0\,3^{18}\rho$ we see that $J$ is at least an absolute constant
+times $\min\Set{T/d,\,d/\rho}=\tau/d$, and $(\tau/d)\sqrt\rho=\sqrt\tau$.
+\end{proof}
+
+\paragraph{The size of the constants.} Let $J=1$, and let $d$ be much larger than $T$. We have $A=4^{22}$ and $B=2^{18}p^{18}$, and $g$ is about $d/(AB)$. There are
+$4P^2g\cdot\frac12(p-1)(p+3)\,p^{10}$ rows, and a row has $\abs{\mathcal C}\,(P-1)(P-\abs{\mathcal C}+1)$ digits with $\log_2q$ bits. These are fewer than $d$ labels for all $p\le103$ and more than $d$ labels for $p=107$, which by \eqref{eq:end} needs $T\ge A(B+1)\approx2^{183}$.

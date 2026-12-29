@@ -1,0 +1,77 @@
+\section{Introduction}\label{sec:intro}
+
+A language model writes its answer token by token. Every step applies the same rule to the most
+recent tokens, until the last token gives the answer. \citet{joshi25} turned this
+process into a learning problem, in which a learner sees prompts with their final answers and has to predict
+the answers to new prompts. How many examples are needed when the intermediate tokens are hidden?
+
+The basic case is a linear threshold. For $w\in\QQ^d$ and a prompt
+$(z_{1-d},\dots,z_0)\in\{0,1\}^d$ let
+\begin{equation}\label{eq:model}
+ z_t=\ind\Bigl[\,\sum_{\ell=1}^{d}w_\ell\,z_{t-\ell}\ge1\Bigr],\qquad t=1,\dots,T .
+\end{equation}
+The hypothesis of $w$ maps the prompt to $z_T$. The number of examples needed for a fixed accuracy and confidence is proportional to the VC dimension of this class \citep{blumer89}, which we call $\VC(d,T)$. Its order is $d$ for one step
+and never more than $d^2$, because there are only $2^{O(d^2)}$ linear thresholds on $\{0,1\}^d$.
+\citet{dmm26} proved that $\VC(d,T)$ has order $d^2$ when $T\ge d^2$, which answers an open question \citep{joshi25,hmm26,dmm26b}.
+
+The horizon $d^2$ is long, since after $d$ steps the rule no longer sees any bit of its prompt.
+If a short prompt and all generated tokens have to fit into the window, then even $T\le d$. For horizons below $d^2$ the known bounds leave a wide gap. The upper bound is of order $\min\Set{dT,d^2}$
+\citep{joshi25}. Besides an easy lower bound of order $d$, the result of \citet{dmm26} gives a lower bound of order $T$ if we apply it to only about
+$\sqrt T$ of the weights. After $T=d$ steps the VC dimension could thus be anything between $d$ and $d^2$. We close this gap up to logarithms.
+
+\begin{theorem}\label{thm:main}
+There are absolute constants $c,C>0$ such that, for all $d,T\ge1$ and $\tau=\min\Set{T,d^2}$,
+\[
+ c\,d\sqrt\tau\,\log_2\bigl(2\min\Set{\tau,\,d^2/\tau}\bigr)\ \le\ \VC(d,T)\ \le\
+ C\min\Set{d\sqrt{T\,\log_2(2T)\,\log_2(2d)}\,,\ d^2} .
+\]
+In particular, $\VC(d,T)=\Theta_\varepsilon(d\sqrt T\log d)$ for fixed $\varepsilon>0$, $d\ge2$ and $d^\varepsilon\le T\le d^{2-\varepsilon}$.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=2.9cm,y=1.8cm,font=\footnotesize,>=stealth]
+\fill[black!10] (0,1) -- (1,2) -- (2,2) -- (1,1) -- cycle;
+\draw[->] (0,0.8) -- (2.62,0.8) node[right] {$T$};
+\draw[->] (0,0.8) -- (0,2.25) node[right] {$\VC(d,T)$};
+\foreach \x/\t in {1/d,2/d^2} \draw (\x,0.83) -- (\x,0.77) node[below] {$\t$};
+\node[below] at (0,0.77) {$1$};
+\foreach \y/\t in {1/d,1.5/d^{3/2},2/d^2} \draw (0.02,\y) -- (-0.02,\y) node[left] {$\t$};
+\draw[dashed] (0,1) -- node[above,sloped] {$dT$} (1,2) -- (2,2);
+\draw[dashed] (0,1) -- (1,1) -- node[below,sloped] {$T$} (2,2);
+\draw[line width=1.3pt,refink] (0,1) -- node[pos=0.62,below,sloped] {$d\sqrt T$} (2,2) -- (2.5,2);
+\draw[dotted] (1,0.8) -- (1,1.5) -- (0,1.5);
+\fill[refink] (1,1.5) circle (1.6pt);
+\end{tikzpicture}
+\caption{The VC dimension on logarithmic scales, without logarithmic factors. Dashed lines are the earlier bounds, and
+the solid line is Theorem~\ref{thm:main}.}
+\label{fig:exponents}
+\end{figure}
+
+In the first $d$ steps, while every bit of the memory is replaced once, the VC dimension grows from order $d$ to order
+$d^{3/2}\log d$ (Figure~\ref{fig:exponents}). Since a learner who also sees the intermediate tokens needs only $O(d)$ examples at every horizon
+\citep{hmm26}, hiding these tokens costs a factor of $\sqrt T$ up to logarithms until $T=d^2$. By the upper bound, order $d^2$ needs a horizon of order at least $d^2/(\log(2d))^2$, so that the horizon $d^2$ of
+\citet{dmm26} is optimal up to logarithms.
+
+\paragraph{The lower bound.} We store long numbers in the weights and hide the labels in the digits of these numbers. When a prompt names a digit of one of them, the rule finds the digits of this number one after another, because
+every comparison has to subtract the digits that are already known. But a weight only knows the distance to the bit that it reads, so that this distance has to tell which digit the bit is (Figure~\ref{fig:sidon}). If we let the rule find the digits at times whose distances are all different, then $m$ digits take about $m^2$ steps,
+and $T$ steps are enough for about $\sqrt T$ digits. We call such a choice of weights and prompts a \emph{program}. For $T\le d/2$ a short program in Section~\ref{sec:lower} proves the lower bound of Theorem~\ref{thm:main} up to a factor of $2^{O(\sqrt{\log T})}$.
+The program for the full bound uses digits with many bits and lets many digits share the same memory (Section~\ref{sec:steps} and Appendix~\ref{app:full}).
+
+\paragraph{The upper bound.} In Section~\ref{sec:upper} we cut the time into segments of $k$ steps and describe the weights with about $dk$ bits. Once the description is fixed, every state of the older bits leaves only $O(k)$ possible rules for the $k$ new bits, although these have $2^k$ values. Counting threshold patterns then gives about $d$ bits per segment. Up to logarithms the total is $dk+dT/k$, which is smallest for $k\approx\sqrt T$.
+
+\paragraph{Precision.} The weights in the lower bound are long numbers, so one may ask what happens at finite precision.
+Let $\VC_b(d,T)$ be the VC dimension when all weights are multiples of $2^{-b}$ in $[-1,1]$. We also ask for a margin and let $\VC_b^*(d,T)$ be the largest size of a set of prompts such that every
+labeling of the set is realized by a weight vector of this kind with the sum in \eqref{eq:model} at distance at least $2^{-b}$ from $1$ for all prompts of the set and all $t\le T$.
+
+\begin{theorem}\label{thm:precision}
+Let $\mu(d,T)=\sqrt\tau\,\log_2(2\min\Set{\tau,d^2/\tau})$ with $\tau=\min\Set{T,d^2}$. There is an absolute constant $c>0$ such that, for
+all $d\ge2$, $T\ge1$ and all integers $b\ge2$,
+\[
+ c\,d\,\min\Set{b,\ \mu(d,T)}\ \le\ \VC_b^*(d,T)\ \le\ \VC_b(d,T)\ \le\
+ \min\Set{(b+2)\,d,\ \VC(d,T)}.
+\]
+\end{theorem}
+
+A class with $d$ weights of $b$ bits has VC dimension at most of order $bd$. By the theorem, which we prove in Appendix~\ref{sec:precision}, $T$ steps
+reach this order as long as $b\le\mu(d,T)$. For larger $b$ more precision can gain at most the logarithmic factors that Theorem~\ref{thm:main} leaves open.

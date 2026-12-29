@@ -1,0 +1,47 @@
+\section{The formal statements}\label{app:lean}
+
+These are the Lean statements that make up Theorem~\ref{thm:main}, with all definitions that they use. We only left out the keyword \texttt{noncomputable}. The set \texttt{Fin d} is $\Set{0,\dots,d-1}$, and
+\texttt{⟨0, hd⟩} is its element $0$. The first coordinate of a state is the newest bit, so \texttt{state w x T ⟨0, hd⟩} is the output $z_T$ for the weights $w$ and the prompt $x$. In \texttt{CanRead} the weights are rational. The notation \texttt{\^{}[n]} means $n$ iterations, \texttt{sSup} is the supremum, and
+\texttt{Nat.log 2} and \texttt{sqrt} are rounded down. So \texttt{vc hd T} is $\VC(d,T)$, and \texttt{growth d T} is $\sqrt\tau\log_2(2\min\Set{\tau,d^2/\tau})$ with integer parts.
+
+{\footnotesize
+\begin{verbatim}
+def score {d : ℕ} (w : Fin d → ℝ) (x : Fin d → Bool) : ℝ :=
+  ∑ j, if x j then w j else 0
+
+def advance {d : ℕ} (w : Fin d → ℝ) (x : Fin d → Bool) (i : Fin d) : Bool :=
+  if i.val = 0 then decide (1 ≤ score w x)
+  else x ⟨i.val - 1, by omega⟩
+
+def state {d : ℕ} (w : Fin d → ℝ) (x : Fin d → Bool) (n : ℕ) :
+    Fin d → Bool :=
+  (advance w)^[n] x
+
+def CanRead {d : ℕ} (hd : 0 < d) (T m : ℕ) : Prop :=
+  ∃ x : Fin m → Fin d → Bool, ∀ y : Fin m → Bool,
+    ∃ w : Fin d → ℚ, ∀ i, state (fun j => (w j : ℝ)) (x i) T ⟨0, hd⟩ = y i
+
+def vc {d : ℕ} (hd : 0 < d) (T : ℕ) : ℕ :=
+  sSup {m | CanRead hd T m}
+
+def growth (d T : ℕ) : ℕ :=
+  (min T (d^2)).sqrt * (Nat.log 2 (min (min T (d^2)) (d^2 / min T (d^2))) + 1)
+
+theorem vc_lower :
+    ∃ C : ℕ, 0 < C ∧ ∀ {d T : ℕ} (hd : 0 < d), 0 < T →
+      d * growth d T ≤ C * vc hd T
+
+theorem vc_upper {d T : ℕ} (hd : 0 < d) (hT : 0 < T) :
+    (vc hd T)^2 ≤ (1024*d)^2 * T * (Nat.log 2 d + 1) * (Nat.log 2 T + 1) ∧
+      vc hd T ≤ (d+1)^2
+
+theorem vc_order {k : ℕ} (hk : 0 < k) :
+    ∃ C : ℕ, 0 < C ∧ ∀ {d T : ℕ} (hd : 0 < d),
+      d ≤ T^k → T^k ≤ d^(2*k-1) →
+      d * (T.sqrt * (Nat.log 2 d + 1)) ≤ C * vc hd T ∧
+      vc hd T ≤ C * (d * (T.sqrt * (Nat.log 2 d + 1)))
+\end{verbatim}}
+
+\noindent The last theorem is the second part of Theorem~\ref{thm:main} for $\varepsilon=1/k$. In the code the upper bound for real weights is \texttt{real\_upper}, and Theorem~\ref{thm:precision} is \texttt{grid\_bounds}.
+
+The formal proofs follow Section~\ref{sec:upper} and Appendices~\ref{app:scalar}, \ref{app:full} and~\ref{sec:precision} with other constants. There are two further differences. In Lemma~\ref{lem:scalar} they shift the start of the run instead of the phases, and in Section~\ref{sec:slots} they use only some of the slots.

@@ -1,0 +1,254 @@
+\section{The lower bound}\label{sec:lower}
+
+We first prove a weaker lower bound with a short program.
+
+\begin{proposition}\label{prop:first}
+For $1\le T\le d/2$ we have $\displaystyle\VC(d,T)\ge\tfrac1{192}\,d\sqrt T\;2^{-3\sqrt{\log_2T}}$.
+\end{proposition}
+
+The last factor exceeds $T^{-\varepsilon}$ for fixed $\varepsilon>0$ and large $T$. The proof is in Sections~\ref{sec:plan} to~\ref{sec:count}.
+
+\subsection{The plan}\label{sec:plan}
+
+The weights store numbers with $m$ binary digits,
+\[
+ \theta=\sum_{j=1}^{m}a_jv_j,\qquad a_j\in\Set{0,1},\quad v_j=2^{-j},
+\]
+and the digits $a_j$ are the labels. A prompt names one of the numbers and one of its digits. The rule then finds the digits one after another. Once $a_1,\dots,a_{j-1}$ are known, we have $a_j=1$ exactly if
+\begin{equation}\label{eq:compare}
+ \theta-\sum_{h<j}a_hv_h\ \ge\ v_j .
+\end{equation}
+The rule makes this comparison in one step, in which it generates the bit $a_j$.
+
+The weight $w_\ell$ knows nothing about the time. It belongs to a distance $\ell$ between two bits, which we call its \emph{lag}. This is an obstacle for both terms on the left of \eqref{eq:compare}.
+
+\paragraph{The known digits.} Every later comparison has to read the bit $a_h$ with the weight $-v_h$. So the distance between two comparisons has to tell which digit the earlier one has
+found. We choose the times of the comparisons such that all distances between them are different (Figure~\ref{fig:sidon}). A set of times with this property is called a \emph{Sidon set}. A Sidon set with $m$ elements has
+about $m^2/2$ distances and needs at least that many steps. Conversely there are Sidon sets with about $\sqrt T$ elements below $T$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=1cm,font=\footnotesize,>=stealth]
+\draw[->] (0.3,0) -- (8.2,0) node[right] {time};
+\foreach \t in {1,...,7} \draw (\t,0.07) -- (\t,-0.07);
+\foreach \t/\j in {1/1,2/2,5/3,7/4} {\fill (\t,0) circle (2.4pt); \node[below=3pt] at (\t,0) {$a_\j$};}
+\draw[->,thick,refink] (7,0.12) .. controls (6.2,1.65) and (1.8,1.65) .. (1,0.12);
+\draw[->,thick,refink] (7,0.12) .. controls (6.4,0.95) and (2.6,0.95) .. (2,0.12);
+\draw[->,thick,refink] (7,0.12) .. controls (6.6,0.62) and (5.4,0.62) .. (5,0.12);
+\node[refink] at (4,1.02) {$6$: $-v_1$}; \node[refink] at (4.2,0.48) {$5$: $-v_2$}; \node[refink] at (6,0.27) {$2$: $-v_3$};
+\end{tikzpicture}
+\caption{Four comparisons at the times $1,2,5,7$. The arrows show which digits the last one reads, with the distances and the weights. The other distances are $4$, $3$ and $1$. All six are different, so each of them can have the weight that it needs.}
+\label{fig:sidon}
+\end{figure}
+
+\paragraph{The number $\theta$.} Every comparison has to receive the same number, although the prompt is further away each time and its ones meet other weights. We also want to store nearly as many
+numbers as there are weights, which means that every weight has to serve many numbers. We choose the weights such that $\theta$ is their sum over many parallel hyperplanes in a finite vector space. As time passes, the ones of the prompt will meet one of these hyperplanes after another. 
+
+\subsection{Hyperplanes}\label{sec:planes}
+
+Let $p$ be an odd prime, let $\FF=\Set{0,\dots,p-1}$ be the field with $p$ elements, and let $D\ge2$. Let $\mathcal B$ be the set of all $\beta\in\FF^D$ with last coordinate $1$. To store one number $\theta_\beta$ for every
+$\beta\in\mathcal B$ we use
+\begin{equation}\label{eq:W}
+ W(x)=p^{1-D}\sum_{\beta\in\mathcal B}\theta_\beta\bigl(1-p\,\ind[\beta\cdot x=0]\bigr),\qquad x\in\FF^D .
+\end{equation}
+
+\begin{lemma}\label{lem:read}
+Let $\beta\in\mathcal B$. The sum of $W(x)$ over $\beta\cdot x=b$ is $\theta_\beta$ if $b\ne0$, and $-(p-1)\theta_\beta$ if $b=0$.
+\end{lemma}
+
+\begin{proof}
+The hyperplane $\beta\cdot x=b$ has $p^{D-1}$ points. The term of $\beta$ in \eqref{eq:W} is the same at all of them and gives the claimed number. Any other $\beta'\in\mathcal B$ is linearly independent of $\beta$, because both have last coordinate $1$. So exactly $p^{D-2}$ points of the hyperplane satisfy $\beta'\cdot x=0$, and the terms of $\beta'$ add up to $p^{1-D}\theta_{\beta'}(p^{D-1}-p\cdot p^{D-2})=0$.
+\end{proof}
+
+So every weight $W(x)$ serves all numbers, and $\theta_\beta$ can be read on $p-1$ parallel hyperplanes. In the program the points of $\FF^D$ will stand for integers, which are the lags of the weights and the times of the comparisons. We will place the ones of a prompt for $\theta_\beta$ such that the comparison at the point $r$ reads the weights
+$W(x)$ with $\beta\cdot(x-r)=1$. These $x$ form the hyperplane $\beta\cdot x=1+\beta\cdot r$, which moves with $r$. By Lemma~\ref{lem:read} the sum over it is $\theta_\beta$ for all $r$ with $\beta\cdot r\ne-1$ (Figure~\ref{fig:row}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm,font=\footnotesize,>=stealth]
+\foreach \o in {0,7.4,14.8} {
+  \begin{scope}[shift={(\o,0)}]
+  \ifdim\o pt=0pt \foreach \a/\b in {1/0,0/1,2/2} \fill[refink!30] (\a,\b) rectangle +(1,1);\fi
+  \ifdim\o pt=7.4pt \foreach \a/\b in {2/0,1/1,0/2} \fill[refink!30] (\a,\b) rectangle +(1,1);\fi
+  \ifdim\o pt=14.8pt \foreach \a/\b in {0/0,2/1,1/2} \fill[black!15] (\a,\b) rectangle +(1,1);\fi
+  \foreach \i in {0,...,3} {\draw (\i,0) -- (\i,3); \draw (0,\i) -- (3,\i);}
+  \foreach \i in {0,1,2} {\node[below] at (\i+0.5,0) {$\i$}; \node[left] at (0,\i+0.5) {$\i$};}
+  \end{scope}}
+\foreach \o in {0,7.4,14.8} \foreach \a/\b/\t in {0/0/-14,1/0/4,2/0/4,0/1/7,1/1/-5,2/1/1,0/2/7,1/2/1,2/2/-5} \node at (\o+\a+0.5,\b+0.5) {$\t$};
+\node at (1.5,3.5) {$r=(0,0)$: $4+7-5=6$};
+\node at (8.9,3.5) {$r=(1,0)$: $4-5+7=6$};
+\node at (16.3,3.5) {$r=(2,0)$: $-14+1+1=-12$};
+\end{tikzpicture}
+\caption{The case $p=3$, $D=2$ with the numbers $1,2,4$ for $\beta=(0,1),(1,1),(2,1)$. The cell $x$ contains $3W(x)$. If the prompt names $\theta_\beta$ with $\beta=(1,1)$, a comparison at the point $r$ has to read the shaded weights. When $r$ grows by $(1,0)$, the shaded line moves
+to the right by one cell, cyclically. The sum is always $3\theta_\beta=6$, except on the line through $0$.}
+\label{fig:row}
+\end{figure}
+
+\subsection{The program}\label{sec:program1}
+
+\paragraph{Times and distances.} Let $D=2e$ with $e\ge1$, and put $N=(2p)^{D}$. We read vectors in base $2p$,
+\[
+ n(x)=\sum_{i=1}^{D}x_i\,(2p)^{i-1},\qquad x\in\FF^D .
+\]
+Since all digits are smaller than $p$, we have $0\le n(x)<N/2$. The differences $x_i-y_i$ lie between $-(p-1)$ and $p-1$, and the base is $2p$. Hence
+\begin{equation}\label{eq:nocarry}
+ \text{the difference }n(x)-n(y)\text{ determines the vector }x-y .
+\end{equation}
+
+Let $\KK$ be the field with $p^e$ elements. We choose a basis of $\KK$ over $\FF$ and write a pair $(u,u')\in\KK^2$ as a vector in $\FF^D$, whose first $e$ coordinates are those of $u$ and whose last $e$ coordinates are those of $u'$. Put $S=\Set{(u,u^2):u\in\KK}$. The difference of two elements with $u\ne u'$ is $(u-u',\,u^2-u'^2)$. It determines $u-u'$ and
+$u+u'$, and hence $u$ and $u'$. By \eqref{eq:nocarry} the numbers $n(r)$ with $r\in S$ therefore form a Sidon set, which gives us the times of the comparisons. We order $S$ by these numbers and give the $j$-th element $r$ the value $v_r=\eta2^{-j}$, where the rational number $\eta>0$ is chosen below.
+
+\paragraph{Numbers and labels.} The program stores $g\ge1$ families of numbers side by side, so that they fill the window. For $1\le\kappa\le g$, $\beta\in\mathcal B$ and $r\in S$ with $\beta\cdot r\ne-1$ let $a_{\kappa\beta r}\in\Set{0,1}$ be an arbitrary label. For $\beta\cdot r=-1$ put
+$a_{\kappa\beta r}=0$. The numbers are
+\[
+ \theta_{\kappa\beta}=\sum_{r\in S}a_{\kappa\beta r}v_r,\qquad1\le\kappa\le g,\ \beta\in\mathcal B .
+\]
+Let $W_\kappa$ be the function \eqref{eq:W} for the numbers $\theta_{\kappa\beta}$ with $\beta\in\mathcal B$. We choose $\eta$ so small that the absolute values of the weights $W_\kappa(x)$ for all $\kappa$ and $x$ together add up to less than $1$.
+
+\paragraph{Weights.} Let $T\ge N/2$ and $T+(g+2)N\le d$. Then there is room for all comparisons in the $T$ steps, and all lags in Table~\ref{tab:first} are at most $d$. They are different from each other, because the numbers $n(r)$ form a Sidon set and the three groups have separate ranges.
+
+\begin{table}[t]
+\caption{The weights of the short program. All other weights are $0$.}
+\label{tab:first}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Lag & Range & Weight & Purpose\\
+\midrule
+$n(r')-n(r)$ & $r,r'\in S$, $n(r)<n(r')$ & $-v_r$ & subtract the known digits\\
+$T+\kappa N+n(x)$ & $1\le\kappa\le g$, $x\in\FF^D$ & $W_\kappa(x)$ & read the number\\
+$T+(g+1)N+n(r)$ & $r\in S$ & $1-v_r$ & start the comparison for $r$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Prompts.} There is one prompt for every label. It chooses the number $\theta_{\kappa\beta}$ by the places of its ones and the digit $r_0$ by a shift. For $a_{\kappa\beta r_0}$ we count the time such that the output $z_T$ has the time $n(r_0)$. Then the prompt ends before the time $0$, because $n(r_0)<T$. The run makes the comparisons for all $r\in S$ with $n(r)\le n(r_0)$, at the times $n(r)$. The prompt is $1$ at the time
+\begin{equation}\label{eq:startbit}
+ -T-(g+1)N,
+\end{equation}
+which we call the \emph{start bit}. The comparison for $y\in S$ has to read the weights $W_\kappa(x)$ with $\beta\cdot(x-y)=1$, whose lags are $T+\kappa N+n(x)$. So the prompt is also $1$ at the times
+\begin{equation}\label{eq:rowbits}
+ -T-\kappa N+n(y)-n(x)\qquad\text{for all }y\in S\text{ and }x\in\FF^D\text{ with }\beta\cdot(x-y)=1,
+\end{equation}
+and it is $0$ at all other times. The prompt reaches back to all these times, because $T+(g+2)N\le d$. The other ones come more than $N/2$ steps after the start bit and before the time $-T-N/2$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.132cm,y=1cm,font=\footnotesize,>=stealth]
+\draw[->] (-93,0) -- (12.5,0);
+\foreach \t in {-90,-68,-55} \fill (\t,0) circle (1.8pt);
+\foreach \t in {-60,-52,-47} \fill[refink] (\t,0) circle (1.8pt);
+\draw (-9,0.09) -- (-9,-0.09);
+\foreach \t in {0,7,8} \draw[fill=white] (\t,0) circle (1.8pt);
+\foreach \x/\t in {-90/-90,-68/-68,-60.9/-60,-56.2/-55,-51.4/-52,-46.6/-47,-9/-9,0/0,6.5/7,8.9/8} \node[anchor=base,font=\scriptsize] at (\x,-0.36) {$\t$};
+\foreach \x/\t in {-90/start bit,-55/ones for $\theta_\beta$,-9/first step,4/comparisons} \node[anchor=base] at (\x,-0.76) {\t};
+\foreach \t/\h in {-90/1.45,-60/1.1,-52/0.95,-47/0.8,0/0.4} \draw[->,refink] (8,0.09) .. controls (8-0.12*8-0.12*-\t,\h) and (\t+0.12*8+0.12*-\t,\h) .. (\t,0.09);
+\node[refink] at (-60,1.2) {$1-v_3$}; \node[refink] at (-26,0.4) {$W(x)$}; \node[refink] at (-3.6,0.36) {$-v_1$};
+\end{tikzpicture}
+\caption{The run of the example, to scale. The rule generates the bits at the times $-9,\dots,8$. The arrows show the nonzero weights with which the last comparison reads bits that can be $1$. The bit at the time $7$ is always $0$.}
+\label{fig:run}
+\end{figure}
+
+\paragraph{Example.} Let $p=3$, $e=1$ and $g=1$. Then $N=36$, and we can take $T=18$ and $d=126$. The set $S$ consists of $(0,0),(1,1),(2,1)$, and the comparisons are made at the times $0,7,8$. Let $a_j$ and $v_j$ belong to the $j$-th element of $S$. For $\beta=(1,1)$ the label at $r=(1,1)$ has to be $0$, because $\beta\cdot r=-1$. So
+$\theta_\beta=a_1v_1+a_3v_3$. Figure~\ref{fig:run} shows the run for the digit $a_3$. At the time $8$ the ones at $-47$, $-52$ and $-60$ meet the weights $W(x)$ with $x=(1,0),(0,1),(2,2)$. Since $\beta\cdot(2,1)=0$, these are the shaded positions on the left of Figure~\ref{fig:row}, and by Lemma~\ref{lem:read} the weights there add up to $\theta_\beta$. The comparison at the time $0$ reads the same three weights from the ones at $-55$, $-60$ and $-68$, while at the time $7$ the ones meet the weights on the line
+$x_1+x_2=0$. So the three sums are
+\[
+ 1-v_1+\theta_\beta,\qquad 1-v_2-2\theta_\beta-a_1v_1,\qquad 1-v_3+\theta_\beta-a_1v_1=1-v_3+a_3v_3,
+\]
+and the generated bits are $a_1$, $0$ and $a_3$.
+
+\begin{lemma}\label{lem:digits}
+For the prompt of the label $a_{\kappa\beta r_0}$, the bit generated at a time $t$ is $1$ exactly if $t=n(r)$ for some $r\in S$ with $a_{\kappa\beta r}=1$. In particular $z_T=a_{\kappa\beta r_0}$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $t$. The third group of weights reads the start bit at the times $n(r)$ with $r\in S$, and then the weight is $1-v_r$. The other ones of the prompt come more than $N/2$ steps later, so that this group could read them only after the time $N/2>n(r_0)$.
+
+\emph{No comparison.} Let $t$ not be of the form $n(r)$ with $r\in S$. The third group contributes $0$, the first has no positive weights, and the second contributes less than $1$, so that the generated bit is $0$.
+
+\emph{The known digits.} Let $t=n(r)$ with $r\in S$. The weight $-v_{h}$ at the lag $n(h')-n(h)$ reads the time $n(r)-n(h')+n(h)>-N/2$, where the prompt has no ones. By induction it reads a one only if this time is $n(r'')$ for some
+$r''\in S$ with $a_{\kappa\beta r''}=1$. Then $n(r)-n(r'')=n(h')-n(h)$, and hence $r''=h$ and $r=h'$, because the differences in $S$ are different. So the first group contributes $-\sum v_ha_{\kappa\beta h}$ over all $h\in S$ with $n(h)<n(r)$.
+
+\emph{The number.} The weight $W_{\kappa'}(x')$ reads the time $-T-\kappa'N+n(r)-n(x')$, which comes after the start bit. If $\kappa'=\kappa$ and $\beta\cdot(x'-r)=1$, this is one of the times \eqref{eq:rowbits}, with $x=x'$ and $y=r$. Conversely, if the prompt is $1$ at this time, then
+$-\kappa'N+n(r)-n(x')=-\kappa N+n(y)-n(x)$ for some $x\in\FF^D$ and $y\in S$ with $\beta\cdot(x-y)=1$. Since the differences of the numbers $n(\cdot)$ are smaller than $N/2$, we get $\kappa'=\kappa$, and then $x'-r=x-y$ by \eqref{eq:nocarry}. So the second group contributes the sum of all $W_\kappa(x')$ with $\beta\cdot(x'-r)=1$. By Lemma~\ref{lem:read} this is $\theta_{\kappa\beta}$, or it is not positive if $\beta\cdot r=-1$.
+
+\emph{The comparison.} If $\beta\cdot r=-1$, the sum is at most $1-v_r$ and the bit is $0=a_{\kappa\beta r}$. Otherwise it is
+\[
+ 1-v_r+\theta_{\kappa\beta}-\sum_{n(h)<n(r)}a_{\kappa\beta h}v_h=1-v_r+\sum_{n(h)\ge n(r)}a_{\kappa\beta h}v_h .
+\]
+This is at least $1$ exactly if $a_{\kappa\beta r}=1$, because the later values $v_h$ add up to less than $v_r$.
+\end{proof}
+
+\subsection{Counting}\label{sec:count}
+
+The labels are arbitrary, so by Lemma~\ref{lem:digits} their prompts are different and shattered. For $r=(u,u^2)$ with $u\ne0$ one of the first $e$ coordinates is not $0$. So $\beta\cdot r=-1$ holds for $p^{D-2}$ of the $p^{D-1}$ elements $\beta\in\mathcal B$. For $r=0$ it never holds. Hence there are at least $g\,p^e(p^{D-1}-p^{D-2})$ labels, and
+\begin{equation}\label{eq:count}
+ \VC(d,T)\ge g\,(p-1)\,p^{3e-2}\qquad\text{if}\quad\tfrac12(2p)^{2e}\le T\ \text{ and }\ T+(g+2)(2p)^{2e}\le d .
+\end{equation}
+
+\begin{proof}\textbf{of Proposition~\ref{prop:first}}\enspace
+Put $\lambda=\log_2T$. For $\lambda\le36$ we have $\sqrt T\le2^{3\sqrt\lambda}$, so that the claimed bound is at most $d/192$, and Lemma~\ref{lem:simple} suffices. Let $\lambda>36$ and $e=\ceil{\sqrt{\lambda/8}}$. Let $p$ be the largest prime with
+$N=(2p)^{2e}\le T/4$. We have $p\ge3$, because $6^{2e}\le2^{6e}\le T/4$. Put $g=\floor{(d-T)/N}-2$. Since $(d-T)/N\ge4$, we get $gN\ge(d-T)/4\ge d/8$.
+There is a prime between $p$ and $2p$, so $(4p)^{2e}>T/4$ and hence $p^e>4^{-e}\sqrt T/2$. We also have $1/p\ge2T^{-1/(2e)}$, and therefore \eqref{eq:count} gives
+\[
+ \VC(d,T)\ \ge\ \tfrac23\,g\,p^{3e-1}=\tfrac23\,gN\,4^{-e}\,p^{e}\,p^{-1}\ \ge\ \tfrac1{12}\,d\sqrt T\;2^{-4e-\lambda/(2e)} .
+\]
+Here $4e\le\sqrt{2\lambda}+4$ and $\lambda/(2e)\le\sqrt{2\lambda}$. So the last factor is at least $2^{-4-2\sqrt{2\lambda}}\ge\frac1{16}2^{-3\sqrt\lambda}$.
+\end{proof}
+
+\subsection{Longer horizons}\label{sec:beyond}
+
+The distances between the comparisons above are lags, of which there are only $d$. This allows only about $\sqrt{2d}$ comparisons, too few for horizons much longer than $d$. The rule also has to copy what it needs, because every bit leaves the window after $d$ steps. So our second program works in \emph{rounds}, and round $j$ finds the digit $a_j$ (Figure~\ref{fig:tape}). The ones that choose the number are repeated with a period of many rounds, and the comparisons read it on a hyperplane that moves from round to round. The known digits stand on a \emph{tape} with a cell for every digit, which is copied in every round. A comparison reads them on the tape of the round before. Since the distance to a cell is the same in every round,
+it tells which digit the cell holds. A single $1$, the \emph{head}, shows which digit comes next. It starts in front of the first cell and moves one cell per round. Round $j$ finds it in cell $j-1$ of the round before, reads it with the weight $1-v_j$ and writes the new digit into cell $j$.
+With about $m$ steps in a round, $m$ digits again take about $m^2$ steps. The tape fits into the window until about $m=d$ and $T=d^2$.
+
+\begin{proposition}\label{prop:tape}
+Let $\tau=\min\Set{T,d^2}$ and $\rho=\min\Set{\tau,d^2/\tau}$. There are absolute constants $c,C>0$ such that
+$\VC(d,T)\ge c\,d\sqrt\tau\;2^{-C\sqrt{\log_2(2\rho)}}$ for all $d,T\ge1$.
+\end{proposition}
+
+The proof is in Appendix~\ref{app:tape}. The comparisons, the tape, the head and a signal for the first step of every round are separate \emph{channels}, each with one bit per step and its own threshold rule. By Lemma~\ref{lem:scalar} a single rule \eqref{eq:model} can run any fixed number of channels, which costs constant factors in $d$ and $T$.
+
+\subsection{The program for Theorem~\ref{thm:main}}\label{sec:steps}
+
+The short programs lose more than a constant, because the integers $n(x)$ fill only a fraction $2^{-D}$ of their range, $p^D$ weights store about $p^{D-1}$ numbers, and $p^D$ has to grow with $\rho$. The program in Appendix~\ref{app:full} fixes $D=12$ and gives about half of all hyperplanes their own numbers by a general form of Lemma~\ref{lem:read} (Lemma~\ref{lem:planes}). Since parallel hyperplanes then have different numbers, a comparison at $r$ reads the right one only if $\beta\cdot r=0$.
+
+\paragraph{Larger digits.} The logarithm in Theorem~\ref{thm:main} comes from digits in base $q$, where $q$ is a power of two of the order of $p$, and $v_j$ is proportional to $q^{-j}$. Every digit has a \emph{block} of $P=p^3$ steps for its comparisons. The \emph{offset} $u\in\FF^3$ of a step in the block gives the first three coordinates of $r$. The prompt has further ones, which allow comparisons only at the offsets that satisfy two linear equations, namely $\beta\cdot r=0$ and one that the marks below will need. For the hyperplanes that we use and every $i$, exactly one of these offsets has $u_1=i$. There the rule compares the left side of \eqref{eq:compare} with $iv_j$ for $1\le i<q$. Exactly $a_j$ of these comparisons succeed, so that the digit appears as $a_j$ ones. Its $\log_2q$ bits are labels. One more step finds the bit that the prompt names. It reads the one for $i$ with a weight that is the difference of this bit between $i$ and $i-1$, so that the weights add up to the bit of $a_j$.
+
+\paragraph{Two forms of a digit.} Every comparison has to read every earlier digit $a_h$ exactly once, with the contribution $-a_hv_h$. This is the main difficulty, because a weight only knows the lag and a tape with a block for every digit would make the rounds too long. First let $T\le d$. The program has about $P/2$ \emph{epochs}. An epoch has comparison rounds $(x,y)$, about half of which find a digit, and then replay rounds $(x,y)$, where $x$ and $y$ run through the field $\KK$ with $P$ elements. A digit leaves \emph{marks} in its own round, which the later comparisons of the same epoch read. After the comparison rounds of the epoch, \emph{replays} repeat its ones, and the comparisons of all later epochs read them (Figure~\ref{fig:replay}). As in \eqref{eq:nocarry} the lag shows the differences of the epochs, rounds, blocks and offsets. So marks are read only in their own epoch and replays only after it, and no digit is read twice. Both forms need only about $P^2$ blocks in a round. So the program finds about $P^3$ digits in about $P\cdot P^2\cdot P^2\cdot P=P^6$ steps.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=stealth]
+\foreach \y/\t in {0/{round $(x,y)$},-0.5/{later round},-1/{replay round $(0,0)$},-1.45/{replay round $(1,c)$},-1.9/{replay round $(2,2c)$},-2.5/{round $(x_0,y_0)$}} {
+  \node[left] at (-0.05,\y+0.17) {\t}; \draw (0,\y) rectangle (4.5,\y+0.34);}
+\foreach \y in {-1,-1.45,-1.9} {\draw[fill=refink!30] (2.3,\y) rectangle (3,\y+0.34); \fill (2.48,\y+0.17) circle (1.3pt) (2.7,\y+0.17) circle (1.3pt);}
+\draw[fill=refink!30] (3.5,0) rectangle (4.5,0.34); \node at (4,0.17) {marks};
+\foreach \y/\t in {0/a_h,-0.5/a_i,-2.5/a_j} {\draw[fill=black!14] (0,\y) rectangle (1.1,\y+0.34); \node at (0.55,\y+0.16) {find $\t$};}
+\node at (2.65,0.56) {block $(x,y)$}; \draw[densely dotted] (2.3,0) -- (2.3,0.34) (3,0) -- (3,0.34) (2.3,-2.5) -- (2.3,-2.16) (3,-2.5) -- (3,-2.16);
+\draw[->,refink,thick] (1.1,-0.33) -- (4,-0.33) -- (4,-0.02);
+\draw[->,refink,thick] (0.7,-2.14) -- (2.26,-0.83); \draw[->,refink,thick] (0.85,-2.14) -- (2.26,-1.28); \draw[->,refink,thick] (1,-2.14) -- (2.26,-1.73);
+\draw[decorate,decoration={brace,amplitude=4pt}] (4.6,0.34) -- node[right=4pt] {epoch $c$} (4.6,-1.9); \node[right] at (4.62,-2.33) {later epoch};
+\begin{scope}[xshift=6.75cm,yshift=-2.25cm,x=0.86cm,y=0.95cm]
+\draw[->] (-0.15,0) -- (3.1,0) node[below left=1pt] {$x_0-x''$}; \draw[->] (0,-0.15) -- (0,2.5) node[right] {$y_0-y''$};
+\node[below left=-1pt] at (0,0) {$0$};
+\draw[refink] (0,0.65) -- (2.9,1.52) node[right,inner sep=1pt] {$c$}; \draw[black!55] (0,1.85) -- (2.9,0.25) node[right,black,inner sep=1pt] {$c'$};
+\foreach \i in {-2,-1,1,2} {\fill[refink] (1.409+0.5*\i,{1.073+0.15*\i}) circle (1.5pt); \fill[black!55] (1.409+0.46*\i,{1.073-0.254*\i}) circle (1.5pt);}
+\fill (1.409,1.073) circle (1.8pt); \node at (1.42,1.7) {$(x_0,y_0)$};
+\end{scope}
+\begin{scope}[xshift=9.9cm]
+\draw[thick] (-0.1,-0.75) -- (2.2,-0.75);
+\foreach \x in {0.5,1.6} {\foreach \w in {40,65,115,140} \draw[refink,thick] (\x,-0.75) ++(\w:-0.62) -- ++(\w:1.24); \fill[refink] (\x,-0.75) circle (2.4pt);}
+\node at (1.05,0.17) {line of $(x,y)$}; 
+\node at (1.05,-1.83) {point: $-v_h-\sum v_i$}; \node at (1.05,-2.33) {other line: $v_i$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two forms of the digit $a_h=2$ from the round $(x,y)$ of epoch $c$. Left: later comparisons of the epoch read its marks. A later epoch reads the replays, which repeat the two ones in the block $(x,y)$ of the $P$ rounds $(x'',cx'')$. Middle: the round $(x_0,y_0)$ minus the replay rounds of two epochs. The slope shows the epoch. Right: the marks stand in the blocks of two points and of the other lines through them. The values of the other lines cancel.}
+\label{fig:replay}
+\end{figure}
+
+\paragraph{Replays.} The ones of the digit $a_h$ from the round $(x,y)$ of epoch $c$ are repeated in the block $(x,y)$ of the $P$ replay rounds $(x'',cx'')$. A comparison in the round $(x_0,y_0)$ of a later epoch knows the block $(x,y)$ from the lags, but of the rounds it knows only the differences $(x_0-x'',y_0-cx'')$. They form the line through $(x_0,y_0)$ whose slope $c$ shows the epoch (middle of Figure~\ref{fig:replay}). By Lemma~\ref{lem:read} with $D=2$, which also holds over $\KK$, the block $(x,y)$ has weights that add up to $-v_h$ on this line, at once for all epochs $c$ with $y_0\ne cx_0$ and their digits $a_h$. So we make no comparisons in rounds on the lines $y=cx$. Then each of the $a_h$ ones contributes $-v_h$ with its $P$ replays, at any offset.
+
+\paragraph{Marks.} Every epoch $c$ has its own plane $H_c\subset\FF^3$ that does not contain $0$. A marked block has ones at all offsets $-u'$ with $u'\in H_c$. The comparisons of the epoch are made at offsets $u$ in the parallel plane through $0$, which is the second equation from above. So they see these ones at the differences $u+u'$, which again form $H_c$. By Lemma~\ref{lem:planes} a block has weights that add up to a prescribed number on every plane $H_c$, so that its contribution can depend on the epoch. The choice of the blocks shows the round and the digit. There is a block for every point and every line $Y=aX+b$ of $\KK^2$, and the round $(x,y)$ has the line $Y=xX+y$. A digit $a_h$ marks the blocks of $a_h$ points on its line and of all other such lines through them. These blocks are all different, because two lines have at most one common point. The start bit shows the time and so allows another threshold in every step. So the rule can fill the blocks for the $i$-th point exactly if the comparisons of the round have at least $i$ ones. A marked line contributes $v_i$ for the digit $a_i$ from its round in this epoch, while a marked point contributes minus the sum of these values over its lines. So each of the $a_h$ points contributes $-v_h$ together with the other lines through it (right part of Figure~\ref{fig:replay}).
+
+\paragraph{Several passes.} For $d<T\le d^2$ there are $J$ \emph{passes} of this kind. Every round now has $J$ \emph{layers} of about $P^2$ blocks, one for the digits of each pass. A pass also repeats the ones of the prompt and all replays of the pass before at the same places. So the copies of a replay are exactly one pass apart. A comparison reads replays only at lags shorter than a pass. So for a digit that another pass has found, it reads exactly one copy of every replay, in its own pass or in the pass before. The digits of its own pass are read as for $T\le d$. If a pass fills the window with $JP^6\approx d$ steps, then all passes find about $JP^3$ digits in $J^2P^6\approx T$ steps. So each of about $d$ numbers has $JP^3\approx\sqrt T$ digits with $\log_2q$ labels. We have $P^6\approx d^2/T$, but $P^6\approx T$ for $T\le d$, which explains the minimum in Theorem~\ref{thm:main}.

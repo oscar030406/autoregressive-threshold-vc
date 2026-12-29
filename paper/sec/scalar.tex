@@ -1,0 +1,80 @@
+\section{Several channels and small parameters}\label{app:scalar}
+
+\subsection{Threshold systems}\label{sec:channels}
+
+The programs in Appendices~\ref{app:tape} and~\ref{app:full} have several bits per time step. A \emph{threshold system}
+has finitely many channels, and channel $\ch a$ holds a bit $x_{\ch a}(n)$ in
+every \emph{frame} $n\in\ZZ$. The prompt sets the bits in the frames $n<0$. In
+the frames $n\ge0$ every channel follows a rule
+\begin{equation}\label{eq:system}
+ x_{\ch a}(n)=1\iff
+ \sum_{\ch b}\sum_{\delta=1}^{\Delta}w_{\ch{ab}}(\delta)\,x_{\ch b}(n-\delta)
+ \ \ge\ h_{\ch a}
+\end{equation}
+with rational weights and thresholds and a \emph{window} $\Delta\ge1$. We call $\delta$ the \emph{lag}.
+
+\begin{lemma}\label{lem:scalar}
+Let $A=4^{2r+4}$, let $d\ge A(\Delta+1)$ and $T\ge1$, and let $\ch a$ be one of $r$ channels. Then there are a frame $n\ge T/A-1$ and a map from the prompts for these channels to $\{0,1\}^d$ with the following property.
+For every threshold system with these channels and the window $\Delta$ there is some $w\in\QQ^d$ such that the rule \eqref{eq:model} outputs $z_T=x_{\ch a}(n)$ on the image of every prompt.
+\end{lemma}
+
+\begin{proof}
+Every frame becomes $A$ steps, and every channel gets its own place among them. Up to a common shift the places are powers of $4$, so that the distance between two ones tells which weight they should meet. We first change the system in two steps.
+
+\emph{No channel reads itself.} We replace every channel $\ch a$ by two copies with the same bits in the prompt and the same rule. A copy of $\ch a$ reads the first copies of the other
+channels, and in the place of $\ch a$ it reads the other copy of $\ch a$.
+
+\emph{Small weights and the threshold $1$.} We multiply the rule of every channel $\ch a$ by a small positive number, so that $\abs{h_{\ch a}}\le1/2$ and so that for every
+channel $\ch b$ the positive numbers among the weights $w_{\ch{ab}}(\delta)$ add up to at most $3/8$. Then we add four channels that are $1$ in every frame and call them
+\emph{markers}. A marker reads the other three markers at lag $1$ with weight $3/8$. Since $9/8\ge1$, this rule keeps it at $1$. Every other channel $\ch a$
+reads the four markers at lag $1$ with weight $(1-h_{\ch a})/4\le3/8$ each. This changes its threshold to $1$. Now all thresholds are $1$, and for each pair of channels the
+positive weights add up to at most $3/8$.
+
+There are now $r'=2r+4$ channels, and $A=4^{r'}$. Every channel $\ch a$ gets a \emph{phase} $\varphi_{\ch a}\in\Set{0,\dots,A-1}$. We choose the phases such that for some integer $\varphi_0$ they are congruent to $\varphi_0+1,\varphi_0+4,\dots,\varphi_0+4^{r'-1}$ modulo $A$.
+A sum of at most three of the numbers $1,4,\dots,4^{r'-1}$ is smaller than $A$, and its digits in base $4$ show which of them were added. Hence
+\begin{equation}\label{eq:phases}
+ \varphi+\psi+\chi\equiv\varphi'+\psi'+\chi'\pmod A
+ \quad\text{only if both sides have the same terms,}
+\end{equation}
+and the same is true for sums of two phases.
+
+Each frame $n$ becomes the $A$ steps at the positions $An,\dots,An+A-1$. The intended sequence holds the bit
+$x_{\ch a}(n)$ at position $An+\varphi_{\ch a}$, and it is $0$ at all positions that belong to no channel. The bit $z_t$ gets the position $t-1$, so that the prompt consists of the $d$ positions before frame $0$ and the first generated bit has the position $0$.
+Put $n=\floor{(T-1)/A}$. Then $n\ge T/A-1$, and we choose $\varphi_0$ such that the first copy of the channel in the lemma has the phase $T-1-An$. So $z_T$ stands at the position of the bit that we want.
+
+The weight of
+$\ch b$ in $\ch a$ at lag $\delta$ becomes the scalar weight at lag $A\delta+\varphi_{\ch a}-\varphi_{\ch b}$. By
+\eqref{eq:phases} these lags are different for different triples $(\ch a,\ch b,\delta)$, and they lie between $1$ and
+$A(\Delta+1)\le d$. In particular the rule never needs a bit before the prompt. It remains to show that it generates the intended sequence.
+
+Assume that the sequence is as intended before position $t$. The weight of $\ch b$ in $\ch a$ meets a $1$ only if
+$t\equiv\varphi_{\ch a}-\varphi_{\ch b}+\varphi_{\ch c}$ modulo $A$ for some channel $\ch c$.
+
+\emph{Position $t$ belongs to a channel $\ch e$.} Then
+$\varphi_{\ch e}+\varphi_{\ch b}\equiv\varphi_{\ch a}+\varphi_{\ch c}$. Since $\ch a\ne\ch b$, this gives $\ch a=\ch e$
+and $\ch c=\ch b$. So only the weights of $\ch e$ matter, and they meet the bits they were made for. The
+sum is the left side of the rule of $\ch e$.
+
+\emph{Position $t$ belongs to no channel.} Let $(\ch a,\ch b,\ch c)$ and $(\ch a',\ch b',\ch c')$ be two such
+triples for $t$. Then
+$\varphi_{\ch a}+\varphi_{\ch c}+\varphi_{\ch b'}\equiv\varphi_{\ch a'}+\varphi_{\ch c'}+\varphi_{\ch b}$, and by \eqref{eq:phases} the channels $\ch a,\ch c,\ch b'$ are the channels $\ch a',\ch c',\ch b$ in some order. Here
+$\ch b$ differs from $\ch a$ and also from $\ch c$, since $\ch b=\ch c$ would give $t\equiv\varphi_{\ch a}$. So
+$\ch b'=\ch b$, and $\ch a'$ is $\ch a$ or $\ch c$. The weights that meet a $1$ thus belong to at most two pairs of
+channels. They add up to at most $3/4$, and the output is $0$ as intended.
+\end{proof}
+
+\subsection{Small parameters}
+
+\begin{lemma}\label{lem:simple}
+For all $d\ge2$ and $T\ge1$ some set of at least $d/7$ prompts is shattered by weights in $\Set{0,3/4}$. For $d=1$ the prompt $z_0=1$ is shattered by the weights $0$ and $1$.
+\end{lemma}
+
+\begin{proof}
+The case $d=1$ is clear. Let $d\ge6$. For $1\le i\le(d-4)/2$ let the $i$-th prompt be $1$ at $z_{-2i}$, $z_{2-d}$ and $z_{1-d}$ and $0$
+elsewhere. For given labels put weight $3/4$ on the lags $1$, $2$ and $d$ and on the lag $2i+1$ of every prompt $i$ with
+label $1$. The other weights are $0$. We claim that all generated bits of a prompt are equal to its label. If the label
+of prompt $i$ is $1$, then every step reads at least two ones with weight $3/4$, namely at the lags $2i+1$ and $d$ in the first
+step, at $1$ and $d$ in the second step, and at $1$ and $2$ in all later steps. If the label is $0$, then the first two steps read
+a one with a positive weight only at lag $d$, and every later step reads at most one such one, namely $z_{-2i}$. For $2\le d\le5$ the
+prompt $(1,\dots,1)$ is shattered by the weights $(0,\dots,0)$ and $(3/4,3/4,0,\dots,0)$.
+\end{proof}

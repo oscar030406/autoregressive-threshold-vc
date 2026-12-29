@@ -1,0 +1,16 @@
+\subsection{Related work}
+
+\paragraph{Learning autoregressive rules.} \citet{joshi25} introduced the model and compared learning from final answers with learning from all
+tokens. With final answers only, a base class of VC dimension $D_0$ over a binary alphabet leads to a VC dimension $O(D_0T)$ after
+$T$ steps, and some base classes reach this order. With all tokens the number of examples does not depend on $T$ \citep{hmm26}. The rule of \citet{dmm26} also stores the labels in the digits of long numbers. With $T\le d^2$ steps it reads about $\sqrt T$
+bits from each of about $\sqrt T$ numbers. We read about $\sqrt T\log(2T)$ bits from each of $\Theta(d)$ numbers when $T\le d$, so that each weight serves many of them. Other papers study online
+prediction \citep{dmm26b}, stochastic generation \citep{dmm26c} and optimal rates with intermediate tokens \citep{li26,altabaa26}.
+\citet{magen26} show that one autoregressive threshold can simulate threshold circuits. As in their construction and that of
+\citet{dmm26}, differences of positions tell our threshold which role it has to play.
+
+\paragraph{Networks that reuse their weights.} The rule \eqref{eq:model} is a recurrent network with one threshold unit
+that reads its last $d$ outputs. For recurrent networks of threshold units with $W$ weights and inputs of
+length $n$, \citet{koiran98} proved that the VC dimension is between orders $W\log(n/W)$ and
+$\min\Set{Wn\log(Wn),\,W^2+W\log(Wn)}$. The two upper bounds correspond to the orders $dT$ and $d^2$ above. By Theorem~\ref{thm:main} our rule stays below them by factors of about $\sqrt T$ and $d/\sqrt T$ for $T\le d^2$.
+In feedforward networks with piecewise linear units, weights can also hold many labels in their digits, which are read layer by layer. With $W$ weights in $L$ layers the VC dimension is $O(WL\log W)$, and it can reach
+$\Omega(WL\log(W/L))$ \citep{bartlett19}.
