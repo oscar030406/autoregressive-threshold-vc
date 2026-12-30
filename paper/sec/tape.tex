@@ -1,6 +1,12 @@
 \section{The program with a tape}\label{app:tape}
 
-This appendix proves Proposition~\ref{prop:tape}. We keep $p$, $D\ge2$, $N=(2p)^D$, $n(x)$, $\mathcal B$ and the function \eqref{eq:W} from Section~\ref{sec:lower}. There is no Sidon set here, and $D$ may be odd.
+This appendix proves a weaker form of the general lower bound with a short program. As before $\tau=\min\Set{T,d^2}$ and $\rho=\min\Set{\tau,d^2/\tau}$.
+
+\begin{proposition}\label{prop:tape}
+There are absolute constants $c,C>0$ such that $\VC(d,T)\ge c\,d\sqrt\tau\;2^{-C\sqrt{\log_2(2\rho)}}$ for all $d,T\ge1$.
+\end{proposition}
+
+We keep $p$, $D\ge2$, $N=(2p)^D$, $n(x)$, $\mathcal B$ and the function \eqref{eq:W} from Section~\ref{sec:lower}. There is no Sidon set here, and $D$ may be odd.
 
 \paragraph{Rounds.} Let $J\ge1$ be an integer and put
 \[

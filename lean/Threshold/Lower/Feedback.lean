@@ -18,11 +18,6 @@ open Finset Circuit Frame
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Fintype K] [DecidableEq K]
 
-private lemma dig_sub_zero {u v : Fin 3 → ZMod p} :
-    (fun i => dig u i - dig v i) = 0 ↔ u = v :=
-  ⟨fun h => dig_inj (funext fun i => sub_eq_zero.mp (congrFun h i)),
-    fun h => h ▸ funext fun _ => sub_self _⟩
-
 private lemma p6 : 0 < (p:ℤ)^6 := pow_pos (by exact_mod_cast (Fact.out : p.Prime).pos) 6
 
 namespace Plan
@@ -164,28 +159,29 @@ private lemma mark_value (g0 : 0 < g) (f : (Fin J × Fin M) × Fin q) (h : Fin J
   · rw [ite_eq_right fun k => e ⟨hk.mp k.2, hc.mp k.1⟩, ite_eq_right e]
 
 open Classical in
-private lemma mark_total (v : Fin M → ℤ) (j h : Fin M) (n i : Fin q) (hc : L.c h = L.c j) :
+/-- The marks of comparison `i` of the test `h` add up to the number of this test, at every offset
+of its epoch. -/
+lemma mark_total (L : Plan p K M q) (v : Fin M → ℤ) (h : Fin M) (i : Fin q) {w : Fin 3 → ZMod p}
+    (hw : L.β (L.c h) ⬝ᵥ w = 0) :
     ∑ z with InStar (L.line h) (L.ξ i) z, ∑ u with L.β (L.c h) ⬝ᵥ u = -1,
-      ∑ k, v k * (cellWeight (L.line k) z * plane (L.β (L.c k)) (V.U j n - u)) =
-      (p:ℤ)^2 * v h := by
+      ∑ k, v k * (cellWeight (L.line k) z * plane (L.β (L.c k)) (w - u)) = (p:ℤ)^2 * v h := by
   have card : (#{x : Fin 3 → ZMod p | L.β (L.c h) ⬝ᵥ x = 1} : ℤ) = (p:ℤ)^2 := by
     have h := card_plane (L.β_ne h)
     rw [Fintype.card_fin, pow_succ'] at h
     exact_mod_cast Nat.eq_of_mul_eq_mul_left (Fact.out : p.Prime).pos h
-  have pl (k : Fin M) : ∑ u with L.β (L.c h) ⬝ᵥ u = -1, plane (L.β (L.c k)) (V.U j n - u) =
+  have pl (k : Fin M) : ∑ u with L.β (L.c h) ⬝ᵥ u = -1, plane (L.β (L.c k)) (w - u) =
       if L.c k = L.c h then (p:ℤ)^2 else 0 := by
-    have zero : L.β (L.c h) ⬝ᵥ V.U j n = 0 := by rw [hc]; exact V.zero _ _
-    have sub : ∑ u with L.β (L.c h) ⬝ᵥ u = -1, plane (L.β (L.c k)) (V.U j n - u) =
+    have sub : ∑ u with L.β (L.c h) ⬝ᵥ u = -1, plane (L.β (L.c k)) (w - u) =
         ∑ x with L.β (L.c h) ⬝ᵥ x = 1, plane (L.β (L.c k)) x :=
-      sum_equiv (Equiv.subLeft (V.U j n)) (fun u => by
-        simp only [mem_filter, mem_univ, true_and, Equiv.subLeft_apply, dotProduct_sub, zero]
+      sum_equiv (Equiv.subLeft w) (fun u => by
+        simp only [mem_filter, mem_univ, true_and, Equiv.subLeft_apply, dotProduct_sub, hw]
         rw [zero_sub, neg_eq_iff_eq_neg]) fun _ _ => rfl
     rw [sub, plane_sum (L.β_ne k) (L.β_ne h), card]
     by_cases e : L.c k = L.c h
     · rw [ite_eq_left e, ite_eq_left (by rw [e])]
     · rw [ite_eq_right e, ite_eq_right fun b => e (L.β_inj k h b)]
   calc _ = ∑ k, v k * ((∑ z with InStar (L.line h) (L.ξ i) z, cellWeight (L.line k) z) *
-        ∑ u with L.β (L.c h) ⬝ᵥ u = -1, plane (L.β (L.c k)) (V.U j n - u)) := by
+        ∑ u with L.β (L.c h) ⬝ᵥ u = -1, plane (L.β (L.c k)) (w - u)) := by
         rw [(sum_congr rfl fun z _ => sum_comm).trans sum_comm]
         refine sum_congr rfl fun k _ => ?_
         rw [sum_mul_sum, mul_sum]
@@ -218,8 +214,8 @@ theorem mark_sum (g0 : 0 < g) {a : Fin J × Fin M → ℕ} (ha : ∀ j, a j < q)
   · rw [ite_eq_left c, mul_left_comm, ← count_yes (ha h)]
     refine sum_congr rfl fun i _ => ?_
     by_cases y : 1 ≤ i.val ∧ i.val ≤ a h
-    · rw [ite_eq_left y, ← mark_total V (fun k => worth J M q (h.1, k)) f.1.2 h.2 f.2 i c.2.2,
-        sum_filter]
+    · have zero : L.β (L.c h.2) ⬝ᵥ V.U f.1.2 f.2 = 0 := by rw [c.2.2]; exact V.zero _ _
+      rw [ite_eq_left y, ← L.mark_total (fun k => worth J M q (h.1, k)) h.2 i zero, sum_filter]
       refine sum_congr rfl fun z _ => ?_
       by_cases s : InStar (L.line h.2) (L.ξ i) z
       · rw [ite_eq_left s, sum_filter]

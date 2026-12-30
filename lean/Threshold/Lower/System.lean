@@ -199,17 +199,25 @@ private lemma tape_congr {K : ℕ} {X Y : ℕ → ℤ → ℤ} {p : ℤ} (hp : p
   rcases tape_binary K X p with a|a <;> rcases tape_binary K Y p with b|b <;>
     simp_all
 
-/-- A family of systems whose prompts do not depend on the labels gives a shattered set. -/
-theorem read_of_system {R : Type} [Fintype R] {ρ N d b T o : ℕ} (hd : 0 < d) (hN : 1 ≤ N)
-    (fit : (N+1) * 4^(2*ρ+4) ≤ d) (ho : o < ρ) (P : R → ℕ → ℤ → ℤ)
-    (make : ∀ y : R → Bool, ∃ (w : ℕ → ℕ → ℕ → ℤ) (h : ℕ → ℤ) (X : R → ℕ → ℤ → ℤ),
-      (∀ a, 2 * |h a| + 1 ≤ 2^b) ∧ (∀ a j l, |w a j l| ≤ 4 * 2^b) ∧
-      (∀ a j, 2 * ∑ l ∈ lags N, max (w a j l) 0 ≤ 3 * 2^b) ∧
-      (∀ x, ∀ a < ρ, Binary (X x a)) ∧
-      (∀ x, ∀ a < ρ, ∀ t : ℤ, 0 ≤ t → (X x a t = 1 ↔ h a ≤ total ρ N w (X x) a t)) ∧
-      (∀ x, ∀ a < ρ, ∀ t ≤ (0:ℤ), X x a t = P x a t) ∧
-      (∀ x, ∀ n : ℤ, (T:ℤ) ≤ (n+1) * 4^(2*ρ+4) → (X x o n = 1 ↔ y x = true))) :
-    StableRead hd T (b+3) (Fintype.card R) := by
+/-- A system for the labels `y`. Its channels are the prompts `P` up to frame zero, they follow
+their rules, and channel `o` shows the labels in the frame of step `T`. -/
+structure Runs {R : Type} (ρ N T o b : ℕ) (P : R → ℕ → ℤ → ℤ) (y : R → Bool)
+    (w : ℕ → ℕ → ℕ → ℤ) (h : ℕ → ℤ) (X : R → ℕ → ℤ → ℤ) : Prop where
+  level : ∀ a, 2 * |h a| + 1 ≤ 2^b
+  small : ∀ a j l, |w a j l| ≤ 4 * 2^b
+  mass : ∀ a j, 2 * ∑ l ∈ lags N, max (w a j l) 0 ≤ 3 * 2^b
+  binary : ∀ x, ∀ a < ρ, Binary (X x a)
+  rule : ∀ x, ∀ a < ρ, ∀ t : ℤ, 0 ≤ t → (X x a t = 1 ↔ h a ≤ total ρ N w (X x) a t)
+  prompt : ∀ x, ∀ a < ρ, ∀ t ≤ (0:ℤ), X x a t = P x a t
+  shown : ∀ x, ∀ n : ℤ, (T:ℤ) ≤ (n+1) * 4^(2*ρ+4) → (X x o n = 1 ↔ y x = true)
+
+/-- One family of prompts serves all systems with these channels, whatever the labels are. -/
+private theorem prompts {R : Type} [Fintype R] {ρ N d T o : ℕ} (hd : 0 < d) (hN : 1 ≤ N)
+    (fit : (N+1) * 4^(2*ρ+4) ≤ d) (ho : o < ρ) (P : R → ℕ → ℤ → ℤ) :
+    ∃ x : Fin (Fintype.card R) → Fin d → Bool, ∃ e : Fin (Fintype.card R) ≃ R,
+      ∀ (y : R → Bool) (b : ℕ) (w : ℕ → ℕ → ℕ → ℤ) (h : ℕ → ℤ) (X : R → ℕ → ℤ → ℤ),
+        Runs ρ N T o b P y w h X → ∃ a : Fin d → ℤ, (∀ j, |a j| ≤ 2^(b+3)) ∧
+          ∀ i, state (gridWeight (b+3) a) (x i) T ⟨0,hd⟩ = y (e i) ∧ Stable (b+3) T a (x i) := by
   let e := (Fintype.equivFin R).symm
   let κ := 2*ρ + 4
   let φ := 2*o + 4
@@ -225,8 +233,8 @@ theorem read_of_system {R : Type} [Fintype R] {ρ N d b T o : ℕ} (hd : 0 < d) 
     linarith
   have u0 : 0 ≤ u := by simp only [u]; omega
   have u1 : u < mark κ := by simp only [u]; omega
-  refine ⟨fun i => window d (tape κ (withMarkers (P (e i)))) u, fun y => ?_⟩
-  obtain ⟨w, h, X, hh, small, mass, hb, rule, start, out⟩ := make (fun x => y (e.symm x))
+  refine ⟨fun i => window d (tape κ (withMarkers (P (e i)))) u, e, fun y b w h X run => ?_⟩
+  obtain ⟨hh, small, mass, hb, rule, start, out⟩ := run
   refine ⟨numer κ N d (markedWeights (2^b) w h), ?_, fun i => ?_⟩
   · exact numer_le (by positivity) (marked_le hh small)
   · have same : window d (tape κ (withMarkers (P (e i)))) u =
@@ -263,6 +271,28 @@ theorem read_of_system {R : Type} [Fintype R] {ρ N d b T o : ℕ} (hd : 0 < d) 
       rw [ite_eq_right (show ¬ φ < 4 by simp only [φ]; omega),
         show (φ - 4)/2 = o by simp only [φ]; omega]
     rw [hx, Bool.eq_iff_iff, decide_eq_true_iff, key]
-    simp
+
+/-- A family of systems whose prompts do not depend on the labels gives a shattered set. -/
+theorem read_of_system {R : Type} [Fintype R] {ρ N d b T o : ℕ} (hd : 0 < d) (hN : 1 ≤ N)
+    (fit : (N+1) * 4^(2*ρ+4) ≤ d) (ho : o < ρ) (P : R → ℕ → ℤ → ℤ)
+    (make : ∀ y : R → Bool, ∃ w h X, Runs ρ N T o b P y w h X) :
+    StableRead hd T (b+3) (Fintype.card R) := by
+  obtain ⟨x, e, run⟩ := prompts (T := T) hd hN fit ho P
+  refine ⟨x, fun y => ?_⟩
+  obtain ⟨w, h, X, r⟩ := make fun z => y (e.symm z)
+  obtain ⟨a, small, ans⟩ := run _ b w h X r
+  exact ⟨a, small, fun i => by simpa using ans i⟩
+
+/-- The same if the size of the weights may depend on the labels. -/
+theorem read_exact {R : Type} [Fintype R] {ρ N d T o : ℕ} (hd : 0 < d) (hN : 1 ≤ N)
+    (fit : (N+1) * 4^(2*ρ+4) ≤ d) (ho : o < ρ) (P : R → ℕ → ℤ → ℤ)
+    (make : ∀ y : R → Bool, ∃ b w h X, Runs ρ N T o b P y w h X) :
+    CanRead hd T (Fintype.card R) := by
+  obtain ⟨x, e, run⟩ := prompts (T := T) hd hN fit ho P
+  refine ⟨x, fun y => ?_⟩
+  obtain ⟨b, w, h, X, r⟩ := make fun z => y (e.symm z)
+  obtain ⟨a, _, ans⟩ := run _ b w h X r
+  obtain ⟨v, hv⟩ := grid_rational (b+3) a
+  exact ⟨v, fun i => by rw [hv]; simpa using (ans i).1⟩
 
 end Threshold.Lower

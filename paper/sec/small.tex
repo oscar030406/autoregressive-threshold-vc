@@ -1,0 +1,81 @@
+\section{A program for moderate sizes}\label{app:small}
+
+The programs above need long horizons before they shatter more than $d$ prompts. The program of this section only reaches the order $dT^{1/3}$, but its constants are good. As in Section~\ref{sec:plan} the rule finds the digits $a_1,a_2,\dots$ of a number $\theta$ one after another by the comparisons \eqref{eq:compare}. There are two new ideas. First, the comparisons are made at equal distances, and the rule \emph{copies} every digit to a later step whose place shows which digit it is. Second, the ones of the prompt that read $\theta$ form an arithmetic progression, whose difference divides the distance of the comparisons. So every comparison reads the same sum of weights.
+
+Let $2\le B\le T$ and $K,g\ge1$ be integers. For $1\le k\le K$ put
+\[
+ p_k=B\max\Set{k,2},\qquad m_k=\min\Set{B,\ceil{T/p_k}}.
+\]
+The comparisons will be $p_k\ge2B$ steps apart, which leaves room for the copies, and $m_k$ of them fit into $T$ steps. Let $S$ be the largest of the numbers $(m_k-1)p_k$, and let $N=\varphi(1)+\dots+\varphi(K)$ with Euler's function $\varphi$.
+
+\begin{proposition}\label{prop:small}
+If $d\ge5T+B+g(BN+S)$, then $\VC(d,T)\ge gB\sum_{k=1}^{K}\varphi(k)\,m_k$.
+\end{proposition}
+
+Table~\ref{tab:sizes} gives examples. For comparison, the second count in Section~\ref{sec:upper} gives $\VC(d,T)\le109\,d$ for $d=10^4$ and $T=100$. For $T\ge7$ the choice $B=2$ and $K=3$ gives $16$ labels for every $14$ lags, so that $\VC(d,T)>d$ if $d$ is much larger than $T$.
+
+\begin{table}[ht]
+\caption{Examples for Proposition~\ref{prop:small}.}
+\label{tab:sizes}
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$d$ & $T$ & $B$ & $K$ & $g$ & $\VC(d,T)\ge$ & $\VC(d,T)/d\ge$\\
+\midrule
+$10^3$ & $20$ & $2$ & $9$ & $12$ & $1\,344$ & $1.34$\\
+$10^4$ & $100$ & $6$ & $8$ & $41$ & $21\,156$ & $2.11$\\
+$10^5$ & $10^3$ & $9$ & $27$ & $31$ & $427\,428$ & $4.27$\\
+$10^6$ & $10^4$ & $20$ & $55$ & $33$ & $8\,916\,600$ & $8.91$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $8\le T\le d/10$ the best order of this bound is $dT^{1/3}$. To see this, note that $\Set{1,\dots,K}^2$ has $2N-1$ pairs without a common prime factor and fewer than $K^2\sum_pp^{-2}<K^2/2$ pairs with one. So $N\ge K^2/4$. First let $B=K=\floor{T^{1/3}}$. Then all $m_k$ are equal to $B$, so that the bound is $gB^2N$. We have $S<B^3\le4BN$. Since $5T+B<0.53\,d$ and $BN+S<2B^3\le d/5$, there is a $g$ with $d/4\le g(BN+S)\le d-5T-B$. So the bound is larger than $dB/20$. Other choices of $B$ and $K$ do not give a better order. Since $B(m_k-1)\le\min\Set{S,T}/k$, the bound is always at most $g(BN+K\min\Set{S,T})$, and it is at most $gB^2N$. So it is at most $g(BN+S)\le d$ times $1+\min\Set{B,K,4T/(BK)}\le1+(4T)^{1/3}$.
+
+\begin{lemma}\label{lem:combs}
+For all rational numbers $x_{kr}$ with $1\le k\le K$ and $0\le r<\varphi(k)$ there are rational numbers $b_0,\dots,b_{N-1}$ such that for each of these $k$ and $r$ the $b_u$ with $u\equiv r\pmod k$ add up to $x_{kr}$.
+\end{lemma}
+
+\begin{proof}
+These are $N$ linear equations for $N$ unknowns. So it is enough to show that all $b_u$ are $0$ if all $x_{kr}$ are $0$. Let $f(z)=\sum_ub_uz^u$. We show by induction on $k\le K$ that $f$ vanishes at all roots of unity of order $k$. If $z^k=1$, then $f(z)=\sum_{r<k}s_rz^r$, where $s_r$ is the sum of all $b_u$ with $u\equiv r\pmod k$. Since $s_r=x_{kr}=0$ for $r<\varphi(k)$, we get $f(z)=z^{\varphi(k)}h(z)$ with a polynomial $h$ of degree less than $k-\varphi(k)$. By induction $h$ vanishes at the $k-\varphi(k)$ solutions of $z^k=1$ whose order is less than $k$. So $h=0$, and $f$ also vanishes at the roots of order $k$. In total $f$ has at least $N$ zeros, but its degree is less than $N$. Hence $f=0$.
+\end{proof}
+
+\begin{proof}\textbf{of Proposition~\ref{prop:small}}\enspace
+\emph{Weights.} Put $\ell_i=5T+B+i(BN+S)$ for $0\le i<g$. For every $i$ and every $0\le c<B$ the lags $\ell_i+c+Bu$ with $0\le u<N$ store the numbers $\theta_{ickr}=\sum_{j=1}^{m_k}a_j2^{-j}$ with $1\le k\le K$ and $0\le r<\varphi(k)$. Here the $a_j\in\Set{0,1}$ are arbitrary labels, which also depend on $i,c,k,r$. Let $b_{ic0},\dots,b_{ic,N-1}$ be the numbers of Lemma~\ref{lem:combs} for $x_{kr}=\theta_{ickr}$. So the $b_{icu}$ with $u\equiv r\pmod k$ add up to $\theta_{ickr}$. Table~\ref{tab:small} shows all weights.
+
+\begin{table}[ht]
+\caption{The weights for moderate sizes, multiplied by $M=2BL$. All other weights are $0$. The number $L$ is larger than the sum of the absolute values of all entries in the rows two, five and six.}
+\label{tab:small}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Lag $\ell$ & Range & Weight times $M$ & Purpose\\
+\midrule
+$\ell$ & $1\le\ell<B$ & $2L$ & copy a digit\\
+$\ell$ & $B<\ell<T$, $\ell\equiv h\pmod B$, $1\le h<B$ & $-2^{-h}$ & subtract the known digits\\
+$2T$ & & $M-L$ & start a copy\\
+$3T$ & & $M$ & start a comparison\\
+$4T+h$ & $1\le h\le B$ & $-2^{-h}$ & its threshold\\
+$\ell_i+c+Bu$ & $0\le i<g$, $0\le c<B$, $0\le u<N$ & $b_{icu}$ & read the number\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Prompts.} In the run for the label $a_j$ of $\theta_{ickr}$ the rule finds the digit $a_h$ with $1\le h\le j$ at the time $t_h=T-(j-h)p_k$ and copies it at the time $t_h+B-h$ if $h<j$. So the prompt is $1$ exactly at the times
+\begin{align*}
+ &t_h-3T\text{ and }t_h-4T-h&&\text{for }1\le h\le j,\\
+ &t_h+B-h-2T&&\text{for }1\le h<j,\\
+ &T-y&&\text{for }\ell_i\le y<\ell_i+BN+S\text{ with }y\equiv\ell_i+c+Br\pmod{Bk}.
+\end{align*}
+They lie between $1-d$ and $0$. Each of these ones is meant for one row of Table~\ref{tab:small}. During the run its lag changes by less than $T$, and the other rows are at least $T$ lags away. So it never meets a weight of another row. In particular, the weight $M-L$ counts exactly at the times of the copies, and the weight $M$ exactly at the times of the comparisons.
+
+\emph{The run.} We show by induction that the rule outputs $a_h$ at the times $t_h$ with $h\le j$ and $t_h+B-h$ with $h<j$, and $0$ at all other times.
+
+At the other times the first row contributes at most $2(B-1)L$, and the rows two, five and six contribute less than $L$. So the sum is less than $M$.
+
+At the time $t_h+B-h$ the last $B-1$ steps contain $t_h$, and their other outputs are $0$ because $p_k\ge2B$. So the sum differs by less than $L$ from $M-L+2La_h$. It is at least $M$ exactly if $a_h=1$.
+
+At the time $t_h$ the last $B-1$ outputs are $0$. A digit $a_{h'}$ with $h'<h$ was found at a lag that is a multiple of $B$, where the weight is $0$. Its copy has the lag $(h-h')p_k-B+h'$, which is larger than $B$ and congruent to $h'$ modulo $B$. So the second row contributes $-\sum_{h'<h}a_{h'}2^{-h'}$. The fifth row contributes only $-2^{-h}$, because all other comparisons are at least $2B$ steps away. The ones at the times $T-y$ now have the lags $y-(j-h)p_k$. Since $p_k$ is a multiple of $Bk$ and $0\le(j-h)p_k\le S$, they meet all weights $b_{icu}$ with $u\equiv r\pmod k$ and no other nonzero weights. These add up to $\theta_{ickr}$. By \eqref{eq:compare} the sum is at least $M$ exactly if $a_h=1$.
+
+So $z_T=a_j$, and the prompts for all $gB\sum_k\varphi(k)m_k$ labels are shattered.
+\end{proof}

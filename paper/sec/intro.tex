@@ -25,7 +25,8 @@ There are absolute constants $c,C>0$ such that, for all $d,T\ge1$ and $\tau=\min
  c\,d\sqrt\tau\,\log_2\bigl(2\min\Set{\tau,\,d^2/\tau}\bigr)\ \le\ \VC(d,T)\ \le\
  C\min\Set{d\sqrt{T\,\log_2(2T)\,\log_2(2d)}\,,\ d^2} .
 \]
-In particular, $\VC(d,T)=\Theta_\varepsilon(d\sqrt T\log d)$ for fixed $\varepsilon>0$, $d\ge2$ and $d^\varepsilon\le T\le d^{2-\varepsilon}$.
+If $d\ge2$, then \emph{(a)} $\VC(d,T)=\Theta_\varepsilon\bigl(d\sqrt{T\log T\log d}\,\bigr)$ for $(\log_2(2d))^{1+\varepsilon}\le T\le d^{2-\varepsilon}$ and fixed $\varepsilon>0$, and
+\emph{(b)} $\VC(d,T)=\Theta(dT)$ for $1\le T\le(\log_2d)^{1/2}$.
 \end{theorem}
 
 \begin{figure}[t]
@@ -48,17 +49,17 @@ the solid line is Theorem~\ref{thm:main}.}
 \label{fig:exponents}
 \end{figure}
 
-In the first $d$ steps, while every bit of the memory is replaced once, the VC dimension grows from order $d$ to order
-$d^{3/2}\log d$ (Figure~\ref{fig:exponents}). Since a learner who also sees the intermediate tokens needs only $O(d)$ examples at every horizon
-\citep{hmm26}, hiding these tokens costs a factor of $\sqrt T$ up to logarithms until $T=d^2$. By the upper bound, order $d^2$ needs a horizon of order at least $d^2/(\log(2d))^2$, so that the horizon $d^2$ of
+So the VC dimension has the order of the smallest of the three upper bounds $dT$, $d\sqrt{T\log T\log d}$ and $d^2$, except perhaps for $T$ between $(\log_2d)^{1/2}$ and $(\log_2(2d))^{1+\varepsilon}$ and between $d^{2-\varepsilon}$ and $d^2$. In the first $d$ steps, while every bit of the memory is replaced once, it grows from order $d$ to order
+$d^{3/2}\log d$ (Figure~\ref{fig:exponents}). A learner who also sees the intermediate tokens needs only $O(d)$ examples at every horizon
+\citep{hmm26}. So hiding these tokens costs at least a factor of order $\sqrt T$ until $T=d^2$. By the upper bound, order $d^2$ needs a horizon of order at least $d^2/(\log(2d))^2$, so that the horizon $d^2$ of
 \citet{dmm26} is optimal up to logarithms.
 
 \paragraph{The lower bound.} We store long numbers in the weights and hide the labels in the digits of these numbers. When a prompt names a digit of one of them, the rule finds the digits of this number one after another, because
 every comparison has to subtract the digits that are already known. But a weight only knows the distance to the bit that it reads, so that this distance has to tell which digit the bit is (Figure~\ref{fig:sidon}). If we let the rule find the digits at times whose distances are all different, then $m$ digits take about $m^2$ steps,
 and $T$ steps are enough for about $\sqrt T$ digits. We call such a choice of weights and prompts a \emph{program}. For $T\le d/2$ a short program in Section~\ref{sec:lower} proves the lower bound of Theorem~\ref{thm:main} up to a factor of $2^{O(\sqrt{\log T})}$.
-The program for the full bound uses digits with many bits and lets many digits share the same memory (Section~\ref{sec:steps} and Appendix~\ref{app:full}).
+The program for the full bound uses digits with many bits and lets many digits share the same memory (Section~\ref{sec:steps} and Appendix~\ref{app:full}). Parts (a) and (b) also use that prompts can read a stored number with a multiplicity (Appendix~\ref{app:short}). A simpler program of order $dT^{1/3}$ has good constants. For $d=10^4$ and $T=100$ it shatters more than $2d$ prompts (Appendix~\ref{app:small}).
 
-\paragraph{The upper bound.} In Section~\ref{sec:upper} we cut the time into segments of $k$ steps and describe the weights with about $dk$ bits. Once the description is fixed, every state of the older bits leaves only $O(k)$ possible rules for the $k$ new bits, although these have $2^k$ values. Counting threshold patterns then gives about $d$ bits per segment. Up to logarithms the total is $dk+dT/k$, which is smallest for $k\approx\sqrt T$.
+\paragraph{The upper bound.} In Section~\ref{sec:upper} we cut the time into segments of $k$ steps and describe the weights with about $dk$ bits. Once the description and the older bits are given, the rule acts on the $k$ new bits as one of only $O(k)$ threshold functions. Counting threshold patterns then gives about $d$ bits per segment. Up to logarithms the total is $dk+dT/k$, which is smallest for $k\approx\sqrt T$.
 
 \paragraph{Precision.} The weights in the lower bound are long numbers, so one may ask what happens at finite precision.
 Let $\VC_b(d,T)$ be the VC dimension when all weights are multiples of $2^{-b}$ in $[-1,1]$. We also ask for a margin and let $\VC_b^*(d,T)$ be the largest size of a set of prompts such that every
@@ -73,5 +74,7 @@ all $d\ge2$, $T\ge1$ and all integers $b\ge2$,
 \]
 \end{theorem}
 
-A class with $d$ weights of $b$ bits has VC dimension at most of order $bd$. By the theorem, which we prove in Appendix~\ref{sec:precision}, $T$ steps
-reach this order as long as $b\le\mu(d,T)$. For larger $b$ more precision can gain at most the logarithmic factors that Theorem~\ref{thm:main} leaves open.
+A class with $d$ weights of $b$ bits has VC dimension $O(bd)$. By the theorem, proved in Appendix~\ref{sec:precision}, $T$ steps
+reach this order for $b\le\mu(d,T)$, and more precision can gain at most logarithmic factors.
+
+\paragraph{Formal proofs.} We have proved both theorems in Lean~4 with Mathlib. \code{} Appendix~\ref{app:lean} shows the formal statement of Theorem~\ref{thm:main}.

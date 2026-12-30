@@ -1,0 +1,147 @@
+\section{Short horizons}\label{app:short}
+
+This appendix proves the parts (a) and (b) of Theorem~\ref{thm:main}. For $T\le d$ Proposition~\ref{prop:full} gives the order $d\sqrt T\,\log_2(2T)$. We first replace $\log_2(2T)$ by the larger factor $\sqrt{\log_2(2T)\log_2(2d)}$ of the upper bound. Section~\ref{sec:veryshort} treats horizons up to $(\log_2d)^{1/2}$ with a much simpler program. From Appendix~\ref{app:full} it only needs Lemma~\ref{lem:cells}.
+
+\begin{proposition}\label{prop:short}
+For every $\varepsilon\in(0,1]$ there is a $c_\varepsilon>0$ such that
+\[
+ \VC(d,T)\ \ge\ c_\varepsilon\,d\sqrt{T\log_2(2T)\log_2(2d)}\qquad\text{for all $d$ and $T$ with }(\log_2(2d))^{1+\varepsilon}\le T\le d .
+\]
+\end{proposition}
+
+\begin{proof}\textbf{of part (a) of Theorem~\ref{thm:main}}\enspace
+We may assume $\varepsilon\le1$. The upper bound holds for all $T$. For $T\le d$ the lower bound is Proposition~\ref{prop:short}. For $d<T\le d^{2-\varepsilon}$ we have $\rho=d^2/T\ge d^\varepsilon$. So Proposition~\ref{prop:full} gives a lower bound of
+order $\varepsilon\,d\sqrt T\log_2(2d)$, and $\log_2(2T)\le2\log_2(2d)$.
+\end{proof}
+
+\subsection{Several digits in a slot}
+
+\paragraph{The idea.} In Appendix~\ref{app:full} every slot finds one digit. After it has found $a_j$, the next digit of the row is the number of $i\in\Set{1,\dots,q-1}$ with
+\[
+ q\,\Bigl(\theta-\sum_{h\le j}a_hv_h\Bigr)\ \ge\ i\,v_j ,
+\]
+because $v_{j+1}=v_j/q$. The right side is the same as in \eqref{eq:comparefull}. So the slot can find this digit by the same comparisons in a further layer, if everything on the left is multiplied by $q$. We let every slot find $N$ digits in this way. This takes about $N$ times as many steps, while $N$ times as many slots would take about $N^2$ times as many.
+The price is that the window has to hold large multiples of every number $\theta$. We can afford this as long as $q^{4N}$ is small compared to $d$, which allows an $N$ of order $\log d/\log T$.
+
+\paragraph{Layers.} Fix integers $e\ge1$ and $1\le N\le p^e$, and put $J=2^eN$. We write $\lambda\in\Set{0,\dots,N-1}$ in base $p$ as $\lambda=\sum_{i=1}^{e}\lambda_ip^{i-1}$ and put
+\[
+ l_\lambda=\sum_{i=1}^{e}\lambda_i(2p)^{i-1},\qquad
+ \omega_\lambda=(\lambda_1,\dots,\lambda_e)\in\FF^e .
+\]
+The numbers $l_\lambda$ increase with $\lambda$, and $l_\lambda\le2^{e-1}\lambda<J$. As in \eqref{eq:nocarry}, the difference $l_\lambda-l_{\lambda'}$ determines all differences $\lambda_i-\lambda_i'$, and hence also $\lambda-\lambda'$ and $\omega_\lambda-\omega_{\lambda'}$.
+
+We use the places of Section~\ref{sec:places} with this $J$ and the slots of Section~\ref{sec:slots}, but only one pass. The slot $(c,x,y)$ finds $N$ consecutive digits of the row, and digit $\lambda$ of the slot belongs to the layer $l_\lambda$. We write $v_{\lambda cxy}$ for its value $v_j$. Then $v_{\lambda cxy}=q^{-\lambda}v_{0cxy}$, and \eqref{eq:comparefull}
+multiplied by $q^\lambda$ is
+\begin{equation}\label{eq:scaled}
+ q^\lambda\theta-\sum_{h<j}a_h\,q^\lambda v_h\ \ge\ i\,v_{0cxy} .
+\end{equation}
+
+\paragraph{The known digits.} Digit $\lambda$ of a slot is compared in block $0$ of layer $l_\lambda$. Its copies, marks, replays and answer stand in the blocks of Appendix~\ref{app:full}, also in layer $l_\lambda$. So when a comparison for a digit $\lambda$ reads the marks or the replays of a digit $\lambda'$, all their lags show $\lambda-\lambda'$. We form the functions
+\eqref{eq:replayweight} and \eqref{eq:markweight} with the numbers $v_{0cxy}$ and multiply the weights of the marks and replays by $q^{\lambda-\lambda'}$. Let $h$ be digit $\lambda'$ of the slot $(c',x',y')$. By Lemmas~\ref{lem:replays} and~\ref{lem:marks} it now contributes
+\[
+ -a_h\,q^{\lambda-\lambda'}v_{0c'x'y'}=-a_h\,q^\lambda v_h ,
+\]
+as \eqref{eq:scaled} requires. So the same marks and replays serve the comparisons for all $N$ digits of every later slot.
+
+\subsection{The numbers of the rows}\label{sec:multiples}
+
+It remains to give $q^{\lambda'}\theta$ to the comparisons for the digits $\lambda'$. The number $\theta$ will again be a sum of values $W(r,\lambda)$ over a hyperplane. The weight for $W(r,\lambda)$ may depend on $\lambda$. But a one of the prompt that is read with this weight only knows the difference $\lambda'-\lambda$. So the prompt reads the weight with the multiplicity $q^{N-1+\lambda'-\lambda}$, and we store $q^{\lambda-N+1}W(r,\lambda)$ instead of $W(r,\lambda)$. The product is $q^{\lambda'}W(r,\lambda)$.
+
+\paragraph{Multiplicities.} Let $\mathbb E$ be the field with $q^{2N}$ elements. As before a cell is a point of $\mathbb E^2$ or a line $Y=aX+b$ in $\mathbb E^2$, so that there are $2q^{4N}$ cells. For given numbers $v(\ell)$ we give the cells the weights of Lemma~\ref{lem:cells} with the opposite sign. For a line $\ell$ and
+$0\le a\le q^{2N}$ let $S_a(\ell)$ be the union of the disjoint sets $S(\ell,\pi)$ for the first $a$ points $\pi$ of $\ell$. The weights in $S_a(\ell)$ add up to $a\,v(\ell)$. So $2q^{4N}$ weights store $q^{4N}$ numbers $v(\ell)$, and a prompt can read any of them with any multiplicity up to $q^{2N}$.
+
+\paragraph{Hyperplanes.} The position of a comparison is now a pair $(r,\lambda)$ with $r=(u,x,y,c)\in\FF^{12}$. Its place is $n(r)+\Lambda l_\lambda$, and we regard it as the point $(r,\omega_\lambda)$ of $\FF^{12+e}$. Let $X$ be the set of these $p^{12}N$ points. There are weights only for the points of $X$, and so we need a complement to Lemma~\ref{lem:planes}.
+
+\begin{lemma}\label{lem:part}
+Let $F$ be a finite field, let $X\subset F^D$ with $D\ge2$, and let $\mathcal N$ be a set of nonzero vectors in $F^D$. Then there is a set $\mathcal H$ of at least $\abs X\abs{\mathcal N}/\abs F^D$ hyperplanes $\Set{x:\alpha\cdot x=b}$ with $\alpha\in\mathcal N$ and $b\in F$ such that for all numbers $\theta_H$ with $H\in\mathcal H$ there is a function $W$ on $X$ whose sum over $X\cap H$ is $\theta_H$ for every $H\in\mathcal H$.
+\end{lemma}
+
+\begin{proof}
+Consider the matrix with a row for every hyperplane with a normal vector in $\mathcal N$ and a column for every point of $F^D$, whose entry is $1$ if the point lies in the hyperplane and $0$ otherwise. By Lemma~\ref{lem:planes}, where the hyperplanes through $0$ balance their classes, some function on $F^D$ has prescribed sums over all hyperplanes $\alpha\cdot x=1$ with $\alpha\in\mathcal N$. So the rank over $\QQ$ is at least $\abs{\mathcal N}$, and there is a set $Z$ of $\abs{\mathcal N}$ points whose columns are linearly independent. A translation of $F^D$ permutes the rows. So the columns of every translate of $Z$ are linearly independent as well. On average a translate contains $\abs X\abs Z/\abs F^D$ points of $X$. Choose one with at least as many. The columns of these points form an invertible matrix with equally many suitable rows, and these rows are the set $\mathcal H$. At the other points of $X$ we put $W=0$.
+\end{proof}
+
+We apply the lemma to $X$ and to the vectors $(\alpha,\beta)$ with $\beta\in\FF^e$ and $\alpha$ as in Section~\ref{sec:slots}, so that $\alpha_3\ne\gamma\alpha_2$ for $0\le\gamma<(p-1)/2$. There are at least $p^{12+e}/2$ of them, and so we get a set $\mathcal H$ of at least $p^{12}N/2$ hyperplanes.
+
+\paragraph{Rows.} The shifts are now $\kappa=Qs+Bk$ with $0\le s<4P^2$ and $1\le k\le2q^{4N}g$. We divide the numbers $k$ into $g$ \emph{banks} of $2q^{4N}$ numbers, and in every bank each $k$ belongs to a different cell. A row consists of a hyperplane $H\in\mathcal H$, a number $s$, a bank and a line $\ell$ of $\mathbb E^2$. For every $s$, bank and $\ell$ let
+$W_\ell$ be the function on $X$ for the numbers of these rows. For every $(r,\lambda)$ the weights of $\ch R$ at the lags $n(r)+\Lambda l_\lambda+Qs+Bk$ with $k$ in this bank store the numbers
+\[
+ v(\ell)=q^{\lambda-N+1}\,W_\ell(r,\omega_\lambda) .
+\]
+The prompt for the row sets $\ch R$ to $1$ in the frames $n<0$ that differ by a multiple of $G=2q^{4N}gB$ from
+\[
+ \bigl(n(r')+\Lambda l_{\lambda'}\bigr)-\bigl(n(r)+\Lambda l_\lambda\bigr)-Qs-Bk
+\]
+for some positions with $(r-r',\,\omega_\lambda-\omega_{\lambda'})\in H$ and some $k$ from the set $S_a(\ell)$ of the bank with $a=q^{N-1+\lambda'-\lambda}$. As in Section~\ref{sec:slots} we can read off all of this from the frame. Modulo $B$ it is the difference of two places below $B/2$, which determines $s$, $r-r'$ and $l_\lambda-l_{\lambda'}$, and hence also $\omega_\lambda-\omega_{\lambda'}$ and~$a$. Then the frame modulo $G$ determines $k$.
+
+Let $H^0$ be the hyperplane through $0$ that is parallel to $H$. As in \eqref{eq:offsets2}, for every slot $(c,x,y)$, every $\lambda$ and every $i\in\FF$ exactly one offset $u$ satisfies $u_1=i$, $u\in H_c^0$ and $(u,x,y,c,\omega_\lambda)\in H^0$. For $1\le i<q$ the prompt enables it in block $0$ of layer $l_\lambda$ of this slot. A comparison at such a position $(r',\lambda')$ meets the ones of $\ch R$ exactly at the
+lags for $(r,\omega_\lambda)\in H$ and $k\in S_a(\ell)$ with $a=q^{N-1+\lambda'-\lambda}$. So it receives
+\[
+ \sum_{(r,\omega_\lambda)\in X\cap H}q^{N-1+\lambda'-\lambda}\;q^{\lambda-N+1}\,W_\ell(r,\omega_\lambda)
+ =q^{\lambda'}\theta .
+\]
+
+\paragraph{The program.} There is only one pass. So the start bit stands in frame $-1$ and nowhere else, and a weight of $\ch S$ at the lag $f+1$ acts in frame $f$ only. The other rules are those of Table~\ref{tab:full} for every layer $l_\lambda$, with the following changes.
+\begin{itemize}
+\item The comparisons for digit $\lambda$ stand in block $0$ of layer $l_\lambda$, and their condition is \eqref{eq:scaled} with $i=u_1$.
+\item The copies, the marks and the answer only read the comparisons in their own layer of the round. The replays read the copies in their own layer, and they are not repeated later.
+\item The prompt that asks for bit $\nu$ of digit $\lambda$ of a slot enables offset $0$ in block $3P^2+1+\nu$ of layer $l_\lambda$ of this slot, and no other place for an answer.
+\end{itemize}
+All weights are functions of the lag as in the proof of Lemma~\ref{lem:rules}. The lag shows whether two layers are equal, and the functions \eqref{eq:replayweight} and \eqref{eq:markweight} are now the same for all layers.
+
+As in Lemma~\ref{lem:exact} we see by induction that every slot shows its $N$ digits. A comparison for digit $\lambda$ of the slot $(c,x,y)$ reads the earlier digits of its own slot from their marks, which stand in earlier layers of the same round. It reads the digits of the earlier slots of epoch $c$ from their marks in earlier rounds, and the digits of the earlier epochs from their replays. All these lags are smaller than $B/2<G$. So every earlier digit contributes once, and the later ones are not yet written. By \eqref{eq:scaled} exactly the comparisons with $u_1\le a_j$ then succeed.
+
+\subsection{Counting}\label{sec:countshort}
+
+\begin{proof}\textbf{of Proposition~\ref{prop:short}}\enspace
+If $T\ge\sqrt d$, then $\log_2(2d)\le2\log_2(2T)$, and Proposition~\ref{prop:full} suffices. So let $T<\sqrt d$. We may also assume that $T$ is larger than some constant that depends on $\varepsilon$, because otherwise $d$ is bounded as well.
+
+\emph{Parameters.} Let $A$ be the constant of Lemma~\ref{lem:scalar} for nine channels. Put $e=\ceil{72/\varepsilon}$ and $N=\floor{\log_2(2d)/\log_2(2T)}$, and let $p$ be the largest prime with
+\[
+ 2^{20+e}A\,N\,p^{18}\le T .
+\]
+From $N\le\log_2(2d)\le T^{1/(1+\varepsilon)}$ we get $T/N\ge T^{\varepsilon/2}$. So for large $T$ there is such a prime, and it is at least a constant times $T^{\varepsilon/36}$, where all constants in this proof may depend on $\varepsilon$. For large $T$ this gives $p\ge T^{\varepsilon/72}$ and therefore $p^e\ge T\ge N$. Moreover $\log_2q$ is at least a constant times $\log_2(2T)$.
+
+\emph{Time and space.} We have $AB=2^{18}AJP^6=2^{18+e}ANp^{18}\le T/4$. So the run ends in time, because $A(B+1)\le2AB\le T$. From $p^{18}\le T$ and the choice of $N$ we get $q^{4N}\le T^{4N/18}\le(2d)^{2/9}$, and therefore $4AB\,q^{4N}\le\sqrt d\,(2d)^{2/9}\le d$. Let $g$ be the largest integer with $2AB(q^{4N}g+1)\le d$.
+Then $g\ge1$, and the window $\Delta=G+B$ satisfies $A(\Delta+1)\le d$. By the choice of $g$ we also have $d<2AB(q^{4N}(g+1)+1)\le6AB\,q^{4N}g$.
+
+\emph{The labels.} There are at least $4P^2\cdot gq^{4N}\cdot p^{12}N/2=2^{-17-e}\,q^{4N}gB$ rows, which is at least a constant times $d$. Every row has $Nm_1\ge2NP^3/27$ digits with $\log_2q$ bits. There is a prime between $p$ and $2p$, so that $NP^6=Np^{18}$ is at least a constant times $T$, and $N\ge\log_2(2d)/(2\log_2(2T))$. So $NP^3\log_2q=\sqrt N\sqrt{NP^6}\,\log_2q$ is
+at least a constant times $\sqrt{T\log_2(2T)\log_2(2d)}$. As in Section~\ref{sec:count2} the prompts for all rows, digits and bits are shattered.
+\end{proof}
+
+\subsection{Very short horizons}\label{sec:veryshort}
+
+For very short horizons the bound $O(dT)$ is the smaller one, and a program without channels reaches it. After some initial zeros it finds a new digit in every step.
+
+\begin{proposition}\label{prop:fast}
+There is an absolute constant $c>0$ such that $\VC(d,T)\ge c\,dT$ for all $d\ge2$ and $1\le T\le(\log_2d)^{1/2}$.
+\end{proposition}
+
+\begin{proof}
+For $T\le8$ this follows from Lemma~\ref{lem:simple}. Let $T\ge9$ and $k=\ceil{T/4}$, so that $k\le T/3$.
+
+\emph{One number.} Let $\theta=\sum_{j=1}^{k}a_j2^{-j}$ with $a_j\in\Set{0,1}$. If $a_1,\dots,a_{s-1}$ are known, then $a_s=1$ exactly if
+\begin{equation}\label{eq:double}
+ 2^s\theta-\sum_{h<s}2^{s-h}a_h\ \ge\ 1 .
+\end{equation}
+Let the rule generate $a_s$ in the $s$-th step after some start. Then the lag shows $s-h$, and the weight $-2^{\ell}$ at every lag $\ell<k$ subtracts the known digits. It remains to give the comparisons a number that doubles in every step. The left side of \eqref{eq:double} is a multiple of $2^{-k}$. So we may also use $\lambda^s\theta$ instead of $2^s\theta$ if $0\le\lambda^s-2^s<2^{-k}$ for $1\le s\le k$.
+
+\emph{Many numbers.} Put $D=2^{4k}$ and $\lambda_i=2+i/D$ for $1\le i\le k$. Then $0\le\lambda_i^s-2^s\le2^s\cdot si/D\le2^kk^2/D<2^{-k}$ for $1\le s\le k$, since $(1+x)^s-1\le2sx$ for $0\le sx\le1/2$. The polynomial
+\[
+ P_i(X)=\prod_{i'\ne i}(DX-2D-i')=\sum_{u=0}^{k-1}c_{iu}X^u
+\]
+vanishes at all $\lambda_{i'}$ with $i'\ne i$ but not at $\lambda_i$, and it has integer coefficients with $\sum_u\abs{c_{iu}}\le(4D)^{k-1}\le2^{4k^2}$. For any numbers $\theta_1,\dots,\theta_k$ the function
+\begin{equation}\label{eq:geometric}
+ U(x)=\sum_{i=1}^{k}\frac{\theta_i}{P_i(\lambda_i)}\,\lambda_i^x\qquad\text{satisfies}\qquad\sum_{u=0}^{k-1}c_{iu}\,U(s+u)=\lambda_i^s\theta_i
+\end{equation}
+for all $i$ and all integers $s$, because the sum on the right contains $\theta_r\lambda_r^s$ with the factor $P_i(\lambda_r)/P_r(\lambda_r)$. So the values $U(x)$ hold all $k$ numbers, and a prompt can read $\lambda_i^s\theta_i$ if it can read these values with the multiplicities $c_{iu}$.
+
+\emph{Weights and prompts.} Let $\mathbb E$ be the field with $2^{4k^2}$ elements. As in Section~\ref{sec:multiples} its points and lines form $2\cdot2^{8k^2}$ cells, and $S_a(\ell)$ is a set of cells whose weights add up to $a\,v(\ell)$, for $0\le a\le2^{4k^2}$. For $f=1,\dots,g$ and every line $\ell$ of $\mathbb E^2$ we choose $k$ numbers $\theta_i$ with arbitrary digits, and we let $U_{f\ell}$ be their function \eqref{eq:geometric}. We number all triples $(f,\sigma,z)$ of an $f$, a sign $\sigma$ and a cell $z$ by $n=0,1,\dots,N-1$ with $N=4g\cdot2^{8k^2}$. For $-T<x<2k$ let the weight at the lag $T+3Tn+T+x$ be the weight of the cell $z$ for the numbers $v(\ell)=\sigma U_{f\ell}(x)$. These lags are different, since $T+2k\le3T$. All other weights at the lags from $k$ on are $0$.
+
+The prompt for the digit $a_j$ of the $i$-th number of $f$ and $\ell$ is $1$ exactly at the times
+\[
+ -(T+3Tn+u+j)\qquad\text{for }0\le u<k\text{ and all }n=(f,\sigma,z)\text{ with }\sigma c_{iu}\ge0\text{ and }z\in S_{\abs{c_{iu}}}(\ell) .
+\]
+At time $t$ such a one meets the weight at the lag $T+3Tn+T+x$ with $x=s+u$ and $s=t-T+j$, and this weight exists because $-T<x<2k$. So by \eqref{eq:geometric} these weights add up to $\lambda_i^s\theta_i$ at every time $t=1,\dots,T$. At the lags below $k$ a one can only be a generated bit, because the prompt is $0$ in its last $T$ bits. As long as $s\le0$, the sum is at most $\theta_i<1$, and the generated bits are $0$. For $s=1,\dots,j$ the generated bits are $a_1,\dots,a_j$ by \eqref{eq:double}. Hence $z_T=a_j$.
+
+\emph{Counting.} The program needs $T+3TN\le d$, and there are $g\,2^{8k^2}k^2$ prompts, which are shattered. Put $g=\floor{(d-T)/(12T\,2^{8k^2})}$. We have $8k^2\le8T^2/9$, $d\ge2^{T^2}$ and $2^{T^2/9}\ge2^T\ge24T$, and hence $d-T\ge d/2\ge12T\,2^{8k^2}$. So $g\ge1$, and there are at least $(d-T)k^2/(24T)$ prompts. This is at least a constant times $dT$.
+\end{proof}

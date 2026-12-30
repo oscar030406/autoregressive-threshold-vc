@@ -53,7 +53,7 @@ private lemma digit_le {M q : ℕ} {a : ℕ} (ha : a < q) (h : Fin M) :
 
 /-- After the earlier digits are removed, comparisons with multiples of the place value give the
 digit. -/
-private lemma power_rule {M q : ℕ} {a : Fin M → ℕ} (ha : ∀ j, a j < q) (j : Fin M) (i : ℕ) :
+lemma power_rule {M q : ℕ} {a : Fin M → ℕ} (ha : ∀ j, a j < q) (j : Fin M) (i : ℕ) :
     0 ≤ (∑ h, (a h:ℤ) * power M q h - ∑ h with h < j, (a h:ℤ) * power M q h) - i * power M q j ↔
       i ≤ a j := by
   have q0 : (0:ℤ) < q := by exact_mod_cast (Nat.zero_le _).trans_lt (ha j)
@@ -89,15 +89,15 @@ private lemma power_rule {M q : ℕ} {a : Fin M → ℕ} (ha : ∀ j, a j < q) (
     have := mul_le_mul_of_nonneg_right this (w0 j).le
     linarith
 
-private lemma power_sum {M q : ℕ} {a : Fin M → ℕ} (ha : ∀ j, a j < q) :
-    0 ≤ ∑ h, (a h:ℤ) * power M q h ∧ ∑ h, (a h:ℤ) * power M q h ≤ (q:ℤ)^M := by
+lemma power_sum {M q : ℕ} {a : Fin M → ℕ} (ha : ∀ j, a j < q) :
+    0 ≤ ∑ h, (a h:ℤ) * power M q h ∧ ∑ h, (a h:ℤ) * power M q h < (q:ℤ)^M := by
   refine ⟨sum_nonneg fun h _ => mul_nonneg (Int.natCast_nonneg _)
     (pow_nonneg (Int.natCast_nonneg _) _), ?_⟩
   calc _ ≤ ∑ h : Fin M, ((q:ℤ)^(M-h) - (q:ℤ)^(M-1-h)) := sum_le_sum fun h _ => digit_le (ha h) h
     _ = ∑ h ∈ range M, ((q:ℤ)^(M-h) - (q:ℤ)^(M-(h+1))) := by
       rw [Fin.sum_univ_eq_sum_range (fun h => (q:ℤ)^(M-h) - (q:ℤ)^(M-1-h))]
       exact sum_congr rfl fun h _ => by rw [show M - (h+1) = M - 1 - h by omega]
-    _ ≤ _ := by
+    _ < _ := by
       rw [sum_range_sub' (fun h => (q:ℤ)^(M-h))]
       simp
 
@@ -151,9 +151,10 @@ lemma digit_rule (ha : ∀ h, a h < q) (f : Fin J × Fin M) (i : ℕ) [Decidable
 lemma worth_sum (ha : ∀ h, a h < q) :
     0 ≤ ∑ h, (a h:ℤ) * worth J M q h ∧ ∑ h, (a h:ℤ) * worth J M q h ≤ (q:ℤ)^(J*M) := by
   have := power_sum (a := fun k => a (finProdFinEquiv.symm k)) (fun k => ha _)
-  rwa [show ∑ h, (a h:ℤ) * worth J M q h =
+  rw [show ∑ h, (a h:ℤ) * worth J M q h =
       ∑ k, (a (finProdFinEquiv.symm k):ℤ) * power (J*M) q k from
     Fintype.sum_equiv finProdFinEquiv _ _ fun h => by rw [Equiv.symm_apply_apply]; rfl]
+  exact ⟨this.1, this.2.le⟩
 
 end digits
 

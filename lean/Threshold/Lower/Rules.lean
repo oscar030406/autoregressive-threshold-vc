@@ -19,11 +19,8 @@ open Finset Circuit Frame
 
 variable {p : ℕ} [Fact p.Prime] {K : Type} [Field K] [Fintype K] [DecidableEq K]
 
-private lemma dig_eq {u v : Fin 3 → ZMod p} (h : (fun i => dig u i - dig v i) = 0) : u = v :=
-  dig_inj (funext fun i => sub_eq_zero.mp (congrFun h i))
-
 /-- The numbers `1, ..., m` below `n`. -/
-lemma count_yes {m n : ℕ} (h : m < n) (c : ℤ) :
+lemma count_yes {R : Type} [Semiring R] {m n : ℕ} (h : m < n) (c : R) :
     ∑ i : Fin n, (if 1 ≤ i.val ∧ i.val ≤ m then c else 0) = m * c := by
   rw [Fin.sum_univ_eq_sum_range (fun i => if 1 ≤ i ∧ i ≤ m then c else 0), ← sum_filter,
     sum_const, nsmul_eq_mul,
@@ -56,8 +53,8 @@ private lemma same_slot (g0 : 0 < g) {j h : Fin J × Fin M} {u v : Fin 3 → ZMo
     (hk : (L.at_ g j u s l - L.at_ g h v t m).k = 0) : j = h := by
   have e : (g:ℤ) * j.1 = g * h.1 := sub_eq_zero.mp hk
   have : (j.1:ℤ) = h.1 := mul_left_cancel₀ (by exact_mod_cast g0.ne' : (g:ℤ) ≠ 0) e
-  exact Prod.ext (Fin.ext (by exact_mod_cast this)) (L.slot_inj (L.co.injective (dig_eq hx))
-    (L.co.injective (dig_eq hy)) (L.co.injective (dig_eq hc)))
+  exact Prod.ext (Fin.ext (by exact_mod_cast this)) (L.slot_inj (L.co.injective (dig_sub_zero.mp hx))
+    (L.co.injective (dig_sub_zero.mp hy)) (L.co.injective (dig_sub_zero.mp hc)))
 
 variable (L)
 
@@ -164,7 +161,7 @@ lemma copy_key (g0 : 0 < g) (i : Fin J) {v : Frame} (hv : L.CopyOpen v) :
       (V.copy_proper g k)
   · rintro ⟨⟨h, n⟩, hi, _, hu, hx, hy, hc, hk⟩
     obtain rfl := same_slot g0 hx hy hc hk
-    obtain rfl := dig_eq hu
+    obtain rfl := dig_sub_zero.mp hu
     exact ⟨((i, j), n), hi, rfl⟩
 
 open Classical in
@@ -209,9 +206,9 @@ lemma replay_key (i : Fin J) {v : Frame} (hv : L.ReplayOpen v) :
       exact ⟨funext fun _ => sub_self _, sub_self _, sub_self _, funext fun _ => sub_self _,
         sub_self _⟩
   · rintro ⟨⟨⟨i', h⟩, n⟩, hi, _, hu, hs, hl, hc, _⟩
-    obtain rfl := dig_eq hu
+    obtain rfl := dig_sub_zero.mp hu
     obtain rfl := Sum.inr_injective (num_inj (sub_eq_zero.mp hs))
-    have e : L.c j = L.c h := L.co.injective (dig_eq hc)
+    have e : L.c j = L.c h := L.co.injective (dig_sub_zero.mp hc)
     have e' : ((i:ℕ):ℤ) = (i':ℕ) := sub_eq_zero.mp hl
     obtain rfl : i = i' := Fin.ext (by exact_mod_cast e')
     refine ⟨(((i, h), n), s), hi, ?_⟩

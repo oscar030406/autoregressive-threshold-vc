@@ -28,6 +28,10 @@ lemma dig_range (u : Fin 3 → ZMod p) (i : Fin 3) : 0 ≤ dig u i ∧ dig u i <
 lemma dig_inj {u v : Fin 3 → ZMod p} (h : dig u = dig v) : u = v :=
   funext fun i => ZMod.val_injective p (by have := congrFun h i; unfold dig at this; omega)
 
+lemma dig_sub_zero {u v : Fin 3 → ZMod p} : (fun i => dig u i - dig v i) = 0 ↔ u = v :=
+  ⟨fun h => dig_inj (funext fun i => sub_eq_zero.mp (congrFun h i)),
+    fun h => h ▸ funext fun _ => sub_self _⟩
+
 /-- The residues of integer coordinates. -/
 def res (p : ℕ) (v : Fin 3 → ℤ) (i : Fin 3) : ZMod p := (v i : ZMod p)
 
@@ -106,9 +110,9 @@ lemma cyclic_rule (z : ℤ → ℤ) (G t : ℤ) : cyclic z G (t - G) = cyclic z 
     simp_all
 
 /-- A sum over lags is a sum over events. -/
-lemma read_events {ι : Type} [Fintype ι] {P : ι → Prop} [DecidablePred P] {τ : ι → ℤ}
-    (inj : ∀ e f, P e → P f → τ e = τ f → e = f) (W : ℤ → ℤ) (N : ℕ) (t : ℤ) :
-    ∑ l ∈ lags N, W l * bits P τ (t - l) =
+lemma sum_events {R ι : Type} [Ring R] [Fintype ι] {P : ι → Prop} [DecidablePred P] {τ : ι → ℤ}
+    (inj : ∀ e f, P e → P f → τ e = τ f → e = f) (W : ℤ → R) (N : ℕ) (t : ℤ) :
+    ∑ l ∈ lags N, W l * (bits P τ (t - l) : ℤ) =
       ∑ e with P e ∧ 1 ≤ t - τ e ∧ t - τ e ≤ N, W (t - τ e) := by
   symm
   refine sum_of_injOn (fun e => (t - τ e).toNat) ?_ ?_ ?_ ?_
@@ -119,7 +123,7 @@ lemma read_events {ι : Type} [Fintype ι] {P : ι → Prop} [DecidablePred P] {
     simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq, coe_Icc, Set.mem_Icc] at he ⊢
     omega
   · intro l hl no
-    rw [bits_zero, mul_zero]
+    rw [bits_zero, Int.cast_zero, mul_zero]
     rintro ⟨e, he, ht⟩
     have := mem_Icc.mp hl
     refine no ⟨e, ?_, ?_⟩
@@ -129,10 +133,17 @@ lemma read_events {ι : Type} [Fintype ι] {P : ι → Prop} [DecidablePred P] {
   · intro e he
     obtain ⟨_, he, h1, h2⟩ := mem_filter.mp he
     rw [show (((t - τ e).toNat : ℕ) : ℤ) = t - τ e by omega,
-      bits_one.mpr ⟨e, he, by ring⟩, mul_one]
+      bits_one.mpr ⟨e, he, by ring⟩, Int.cast_one, mul_one]
+
+lemma read_events {ι : Type} [Fintype ι] {P : ι → Prop} [DecidablePred P] {τ : ι → ℤ}
+    (inj : ∀ e f, P e → P f → τ e = τ f → e = f) (W : ℤ → ℤ) (N : ℕ) (t : ℤ) :
+    ∑ l ∈ lags N, W l * bits P τ (t - l) =
+      ∑ e with P e ∧ 1 ≤ t - τ e ∧ t - τ e ≤ N, W (t - τ e) := by
+  simpa only [Int.cast_id] using sum_events inj W N t
 
 /-- The weight `ω i` at the lag `τ i` and zero elsewhere. -/
-noncomputable def spread {ι : Type} (τ ω : ι → ℤ) : ℤ → ℤ := Function.extend τ ω 0
+noncomputable def spread {R ι : Type} [Zero R] (τ : ι → ℤ) (ω : ι → R) : ℤ → R :=
+  Function.extend τ ω 0
 
 lemma spread_mem {ι : Type} (τ ω : ι → ℤ) (l : ℤ) : spread τ ω l = 0 ∨ ∃ i, spread τ ω l = ω i := by
   unfold spread Function.extend
@@ -141,8 +152,8 @@ lemma spread_mem {ι : Type} (τ ω : ι → ℤ) (l : ℤ) : spread τ ω l = 0
   · exact Or.inl rfl
 
 /-- A sum over lags is a sum over taps. -/
-lemma read_taps {ι : Type} [Fintype ι] {τ : ι → ℤ} (inj : Function.Injective τ) {N : ℕ}
-    (range : ∀ i, 1 ≤ τ i ∧ τ i ≤ N) (ω : ι → ℤ) (f : ℤ → ℤ) (t : ℤ) :
+lemma read_taps {R ι : Type} [Ring R] [Fintype ι] {τ : ι → ℤ} (inj : Function.Injective τ) {N : ℕ}
+    (range : ∀ i, 1 ≤ τ i ∧ τ i ≤ N) (ω : ι → R) (f : ℤ → R) (t : ℤ) :
     ∑ l ∈ lags N, spread τ ω l * f (t - l) = ∑ i, ω i * f (t - τ i) := by
   symm
   refine sum_of_injOn (fun i => (τ i).toNat) ?_ ?_ ?_ ?_
@@ -198,20 +209,23 @@ lemma Few.read_le {K B : ℤ} {W f : ℤ → ℤ} (h : Few K W) (hf : Binary f) 
 open Frame
 
 /-- The weight `ω v` at the lag with the coordinates `v`. -/
-noncomputable def table (p J : ℤ) (ω : Frame → ℤ) (l : ℤ) : ℤ :=
+noncomputable def table {R : Type} [Zero R] (p J : ℤ) (ω : Frame → R) (l : ℤ) : R :=
   open Classical in if h : ∃ v, Small p J v ∧ v.time p J = l then ω h.choose else 0
 
 /-- A weight that acts within one bank only. -/
-def Near (ω : Frame → ℤ) : Prop := ∀ v, v.k ≠ 0 → ω v = 0
+def Near {R : Type} [Zero R] (ω : Frame → R) : Prop := ∀ v, v.k ≠ 0 → ω v = 0
 
 section
 
-variable {p J : ℤ} {ω : Frame → ℤ}
+variable {p J : ℤ}
 
-lemma table_apply {v : Frame} (h : Small p J v) : table p J ω (v.time p J) = ω v := by
+lemma table_apply {R : Type} [Zero R] {ω : Frame → R} {v : Frame} (h : Small p J v) :
+    table p J ω (v.time p J) = ω v := by
   have ex : ∃ w, Small p J w ∧ w.time p J = v.time p J := ⟨v, h, rfl⟩
   rw [table, dite_eq_left ex]
   exact congrArg ω (time_inj (ex.choose_spec.1.close h) ex.choose_spec.2)
+
+variable {ω : Frame → ℤ}
 
 lemma table_mem (l : ℤ) :
     table p J ω l = 0 ∨ ∃ v, Small p J v ∧ v.time p J = l ∧ table p J ω l = ω v := by
@@ -261,26 +275,31 @@ theorem read_table (prop : ∀ e, P e → Proper p J (f e))
     next => rfl
 
 /-- The same for weights that act within one bank. -/
+theorem sum_near {R : Type} [Ring R] {ω : Frame → R} (near : Near ω)
+    (prop : ∀ e, P e → Proper p J (f e)) (inj : ∀ e e', P e → P e' → f e = f e' → e = e') {N : ℕ}
+    (hN : horizon p J ≤ N) {a : Frame} (ha : Proper p J a) :
+    ∑ l ∈ lags N, table p J ω l * (bits P (fun e => (f e).time p J) (a.time p J - l) : ℤ) =
+      ∑ e with P e ∧ (f e).time p J < a.time p J, ω (a - f e) := by
+  rw [sum_events fun e e' he he' h =>
+    inj e e' he he' (time_inj ((prop e he).small.close (prop e' he').small) h), sum_filter, sum_filter]
+  refine sum_congr rfl fun e _ => ?_
+  by_cases h : P e ∧ (f e).time p J < a.time p J
+  · have sm := ha.sub (prop e h.1)
+    rw [ite_eq_left h, ← time_sub, table_apply sm]
+    split
+    next => rfl
+    next k =>
+      refine (near _ fun z => k ⟨h.1, ?_, ?_⟩).symm
+      · rw [time_sub]; omega
+      · exact (abs_lt.mp (sm.time_lt z)).2.le.trans hN
+  · rw [ite_eq_right h, ite_eq_right fun k => h ⟨k.1, by omega⟩]
+
 theorem read_near (near : Near ω) (prop : ∀ e, P e → Proper p J (f e))
     (inj : ∀ e e', P e → P e' → f e = f e' → e = e') {N : ℕ} (hN : horizon p J ≤ N) {a : Frame}
     (ha : Proper p J a) :
     ∑ l ∈ lags N, table p J ω l * bits P (fun e => (f e).time p J) (a.time p J - l) =
       ∑ e with P e ∧ (f e).time p J < a.time p J, ω (a - f e) := by
-  refine Eq.trans (sum_congr rfl fun l hl => ?_)
-    ((read_table (ω := ω) prop inj (le_refl (N:ℤ)) ha).trans ?_)
-  · rw [ite_eq_left (by exact_mod_cast (mem_Icc.mp hl).2)]
-  · rw [sum_filter, sum_filter]
-    refine sum_congr rfl fun e _ => ?_
-    by_cases h : P e ∧ (f e).time p J < a.time p J
-    · rw [ite_eq_left h]
-      split
-      next => rfl
-      next k =>
-        refine (near _ fun z => k ⟨h.1, h.2, ?_⟩).symm
-        have := (abs_lt.mp ((ha.sub (prop e h.1)).time_lt z)).2
-        rw [time_sub] at this
-        omega
-    · rw [ite_eq_right h, ite_eq_right fun k => h ⟨k.1, k.2.1⟩]
+  simpa only [Int.cast_id] using sum_near near prop inj hN ha
 
 end
 
@@ -398,7 +417,8 @@ theorem count_rule {ι κ : Type} [Fintype ι] {P : ι → Prop} {Q : κ → Pro
           start p J g (t - l) +
         ∑ l ∈ lags N, table p J (fun v => if Tap v then 1 else 0) l *
           bits P (fun i => (f i).time p J) (t - l) := by
-  have nearT : Near fun v => if Tap v then 1 else 0 := fun v k => ite_eq_right fun h => k (near v h)
+  have nearT : Near fun v => if Tap v then (1:ℤ) else 0 := fun v k =>
+    ite_eq_right fun h => k (near v h)
   by_cases h : ∃ (i : Fin J) (v : Frame), Open v ∧ (v.shift i (g*i)).time p J = t
   · obtain ⟨i, v, hv, rfl⟩ := h
     obtain ⟨pv, k0, l0⟩ := ho v hv

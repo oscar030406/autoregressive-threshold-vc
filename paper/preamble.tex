@@ -1,5 +1,17 @@
 \input{glyphtounicode}
 \pdfgentounicode=1
+% large roots, sums and brackets, so that copied text keeps them
+\makeatletter
+\@for\size:=big,Big,bigg,Bigg\do{%
+  \pdfglyphtounicode{radical\size}{221A}%
+  \pdfglyphtounicode{parenleft\size}{0028}\pdfglyphtounicode{parenright\size}{0029}%
+  \pdfglyphtounicode{bracketleft\size}{005B}\pdfglyphtounicode{bracketright\size}{005D}%
+  \pdfglyphtounicode{braceleft\size}{007B}\pdfglyphtounicode{braceright\size}{007D}%
+  \pdfglyphtounicode{floorleft\size}{230A}\pdfglyphtounicode{floorright\size}{230B}%
+  \pdfglyphtounicode{ceilingleft\size}{2308}\pdfglyphtounicode{ceilingright\size}{2309}}
+\@for\size:=text,display\do{%
+  \pdfglyphtounicode{summation\size}{2211}\pdfglyphtounicode{product\size}{220F}}
+\makeatother
 \usepackage{times}
 \usepackage{microtype}
 \usepackage{tikz}

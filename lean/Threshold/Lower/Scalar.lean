@@ -233,7 +233,7 @@ theorem scalar_rule {K N d b : ℕ} (hd : 0 < d) (fit : (N+1) * 4^K ≤ d)
     state (gridWeight b (numer K N d W)) (window d (tape K X) u) T =
         window d (tape K X) (u + T) ∧
       Stable b T (numer K N d W) (window d (tape K X) u) := by
-  refine stable_playback hd b _ _ (tape_binary K X) (fun n hn => ?_) u hu T
+  refine stable_playback hd b _ _ (fun n hn => ?_) u hu T
   by_cases ph : ∃ i < K, ∃ t : ℤ, n = t * mark K + mark i
   · obtain ⟨i, hi, t, rfl⟩ := ph
     rw [score_phase fit W hb hi, at_mark hb hi]

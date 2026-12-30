@@ -114,7 +114,6 @@ theorem shatter {A : Type} [Fintype A] {α : A → Pos p} (inj : Function.Inject
   · exact fun x c hc t ht => signal_rule (V x.1) g0 inj ne hW hθ hD hΓ hΓ' hN (ha _ _) x.1
       (hV x.1) x.2.1 rfl _ (bit x.2.2.2.isLt x.1) ht hc
   · intro x c _ t ht
-    dsimp only
     split
     next h => interval_cases c <;> rfl
     next h => exact signal_prompt _ _ _ _ _ _ (by omega) ht

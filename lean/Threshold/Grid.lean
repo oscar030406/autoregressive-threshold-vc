@@ -43,6 +43,13 @@ def StableRead {d : ℕ} (hd : 0 < d) (T b m : ℕ) : Prop :=
     ∃ a : Fin d → ℤ, (∀ j, |a j| ≤ 2^b) ∧
       ∀ i, state (gridWeight b a) (x i) T ⟨0,hd⟩ = y i ∧ Stable b T a (x i)
 
+/-- Weights on the grid are rational. -/
+lemma grid_rational {d : ℕ} (b : ℕ) (a : Fin d → ℤ) :
+    ∃ w : Fin d → ℚ, (fun j => (w j : ℝ)) = gridWeight b a := by
+  refine ⟨fun j => (a j : ℚ)/((2:ℕ)^b : ℕ), funext fun j => ?_⟩
+  unfold gridWeight
+  rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast, Nat.cast_pow, Nat.cast_ofNat]
+
 /-- One-mesh margins are stronger than grid shattering, which itself uses
 only a subset of the allowed rational weights. -/
 theorem grid_inclusions {d T b m : ℕ} {hd : 0 < d} :
@@ -55,12 +62,8 @@ theorem grid_inclusions {d T b m : ℕ} {hd : 0 < d} :
   · rintro ⟨x,hx⟩
     refine ⟨x,fun y => ?_⟩
     obtain ⟨a,_,ans⟩ := hx y
-    refine ⟨fun j => (a j : ℚ)/((2:ℕ)^b : ℕ), ?_⟩
-    have eq : (fun j => (((a j:ℚ)/((2:ℕ)^b : ℕ) : ℚ) : ℝ)) = gridWeight b a := by
-      funext j
-      unfold gridWeight
-      rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast, Nat.cast_pow, Nat.cast_ofNat]
-    rw [eq]; exact ans
+    obtain ⟨w,hw⟩ := grid_rational b a
+    exact ⟨w,hw ▸ ans⟩
 
 /-- Counting the grid vectors is enough for an upper bound at all times. -/
 theorem grid_upper {d T b m : ℕ} {hd : 0 < d} (h : GridRead hd T b m) :

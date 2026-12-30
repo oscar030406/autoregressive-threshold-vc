@@ -2,7 +2,7 @@
 
 \subsection{Threshold systems}\label{sec:channels}
 
-The programs in Appendices~\ref{app:tape} and~\ref{app:full} have several bits per time step. A \emph{threshold system}
+Most of the programs below have several bits per time step. A \emph{threshold system}
 has finitely many channels, and channel $\ch a$ holds a bit $x_{\ch a}(n)$ in
 every \emph{frame} $n\in\ZZ$. The prompt sets the bits in the frames $n<0$. In
 the frames $n\ge0$ every channel follows a rule
@@ -77,4 +77,16 @@ of prompt $i$ is $1$, then every step reads at least two ones with weight $3/4$,
 step, at $1$ and $d$ in the second step, and at $1$ and $2$ in all later steps. If the label is $0$, then the first two steps read
 a one with a positive weight only at lag $d$, and every later step reads at most one such one, namely $z_{-2i}$. For $2\le d\le5$ the
 prompt $(1,\dots,1)$ is shattered by the weights $(0,\dots,0)$ and $(3/4,3/4,0,\dots,0)$.
+\end{proof}
+
+\subsection{The parameters of the short program}\label{sec:firstcount}
+
+\begin{proof}\textbf{of Proposition~\ref{prop:first}}\enspace
+Put $\lambda=\log_2T$. For $\lambda\le36$ we have $\sqrt T\le2^{3\sqrt\lambda}$, so that the claimed bound is at most $d/192$, and Lemma~\ref{lem:simple} suffices. Let $\lambda>36$ and $e=\ceil{\sqrt{\lambda/8}}$. Let $p$ be the largest prime with
+$N=(2p)^{2e}\le T/4$. We have $p\ge3$, because $6^{2e}\le2^{6e}\le T/4$. Put $g=\floor{(d-T)/N}-2$. Since $(d-T)/N\ge4$, we get $gN\ge(d-T)/4\ge d/8$.
+There is a prime between $p$ and $2p$, so $(4p)^{2e}>T/4$ and hence $p^e>4^{-e}\sqrt T/2$. We also have $1/p\ge2T^{-1/(2e)}$, and therefore \eqref{eq:count} gives
+\[
+ \VC(d,T)\ \ge\ \tfrac23\,g\,p^{3e-1}=\tfrac23\,gN\,4^{-e}\,p^{e}\,p^{-1}\ \ge\ \tfrac1{12}\,d\sqrt T\;2^{-4e-\lambda/(2e)} .
+\]
+Here $4e\le\sqrt{2\lambda}+4$ and $\lambda/(2e)\le\sqrt{2\lambda}$. So the last factor is at least $2^{-4-2\sqrt{2\lambda}}\ge\frac1{16}2^{-3\sqrt\lambda}$.
 \end{proof}

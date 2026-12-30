@@ -37,11 +37,15 @@ theorem vc_upper {d T : ℕ} (hd : 0 < d) (hT : 0 < T) :
 
 theorem vc_order {k : ℕ} (hk : 0 < k) :
     ∃ C : ℕ, 0 < C ∧ ∀ {d T : ℕ} (hd : 0 < d),
-      d ≤ T^k → T^k ≤ d^(2*k-1) →
-      d * (T.sqrt * (Nat.log 2 d + 1)) ≤ C * vc hd T ∧
-      vc hd T ≤ C * (d * (T.sqrt * (Nat.log 2 d + 1)))
+      (Nat.log 2 d + 1)^(k+1) ≤ T^k → T^k ≤ d^(2*k-1) →
+      d^2 * (T * (Nat.log 2 d + 1) * (Nat.log 2 T + 1)) ≤ C * (vc hd T)^2 ∧
+      (vc hd T)^2 ≤ C * (d^2 * (T * (Nat.log 2 d + 1) * (Nat.log 2 T + 1)))
+
+theorem vc_short :
+    ∃ C : ℕ, 0 < C ∧ ∀ {d T : ℕ} (hd : 0 < d), 0 < T → T^2 ≤ Nat.log 2 d →
+      d * T ≤ C * vc hd T ∧ vc hd T ≤ C * (d * T)
 \end{verbatim}}
 
-\noindent The last theorem is the second part of Theorem~\ref{thm:main} for $\varepsilon=1/k$. In the code the upper bound for real weights is \texttt{real\_upper}, and Theorem~\ref{thm:precision} is \texttt{grid\_bounds}.
+\noindent The theorem \texttt{vc\_order} is part (a) of Theorem~\ref{thm:main} with $\varepsilon=1/k$ and all sides squared, and \texttt{vc\_short} is part (b). In the code the upper bound for real weights is \texttt{real\_upper}, and Theorem~\ref{thm:precision} is \texttt{grid\_bounds}. We have not formalized Propositions~\ref{prop:first}, \ref{prop:tape} and~\ref{prop:small}.
 
-The formal proofs follow Section~\ref{sec:upper} and Appendices~\ref{app:scalar}, \ref{app:full} and~\ref{sec:precision} with other constants. There are two further differences. In Lemma~\ref{lem:scalar} they shift the start of the run instead of the phases, and in Section~\ref{sec:slots} they use only some of the slots.
+The formal proofs follow Section~\ref{sec:upper} and Appendices~\ref{app:scalar}, \ref{app:full}, \ref{app:short} and~\ref{sec:precision} with other constants. There are two further differences. In Lemma~\ref{lem:scalar} they shift the start of the run instead of the phases, and in Section~\ref{sec:slots} they use only some of the slots.

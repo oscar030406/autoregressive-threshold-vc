@@ -11,8 +11,16 @@ import Mathlib.Tactic.Ring
 
 namespace Threshold.Lower
 
+/-- A prime `2 h + 1` between `2^B` and `2^(B+1)`. -/
+lemma prime_between {B : ℕ} (hB : 1 ≤ B) :
+    ∃ h, 1 ≤ h ∧ (2*h+1).Prime ∧ 2^B ≤ 2*h+1 ∧ 2*h+1 ≤ 2^(B+1) := by
+  obtain ⟨p, hp, lo, hi⟩ := Nat.exists_prime_lt_and_le_two_mul (2^B) (by positivity)
+  have two : 2 ≤ 2^B := Nat.le_self_pow (by omega) 2
+  obtain ⟨h, rfl⟩ := hp.odd_of_ne_two (two.trans_lt lo).ne'
+  exact ⟨h, by omega, hp, lo.le, hi.trans_eq (pow_succ' 2 B).symm⟩
+
 /-- The number of tests that fit into the epochs of a prime `2 h + 1`. -/
-private lemma tests_fit {h : ℕ} (hh : 1 ≤ h) :
+lemma tests_fit {h : ℕ} (hh : 1 ≤ h) :
     (2*h+1)^9 ≤ 18 * (((2*h+1) * (h * (2*h))) * (((2*h+1)^3 - 1) * ((2*h+1) * ((h+1) * (2*h+1))))) := by
   have h1 : (2*h+1)^2 ≤ 9 * h^2 := by nlinarith
   have h2 : 2*h+1 ≤ 2 * (h+1) := by omega
@@ -23,7 +31,8 @@ private lemma tests_fit {h : ℕ} (hh : 1 ≤ h) :
     _ ≤ (9 * h^2) * (2 * (h+1)) * ((2*h+1)^3 * (2 * ((2*h+1)^3 - 1))) := by gcongr
     _ = _ := by ring
 
-private lemma rows_fit {h X Y : ℕ} (hh : 1 ≤ h) (le : Y ≤ (2*h+1)^18) :
+/-- The number of rows for a prime `2 h + 1`. -/
+lemma rows_fit {h X Y : ℕ} (hh : 1 ≤ h) (le : Y ≤ (2*h+1)^18) :
     Y * X ≤ 2*h * ((h+1) * (2*h+1)^10) * (8*(2*h+1)^6 * X) := by
   have h1 : (2*h+1)^2 ≤ 16 * (h * (h+1)) := by nlinarith
   calc Y * X ≤ (2*h+1)^18 * X := Nat.mul_le_mul_right X le
@@ -37,14 +46,10 @@ private lemma points_at {B J M g k d T b : ℕ} (hd : 0 < d) (hB : 1 ≤ B) (hJ 
     (long : ((J-1) * g + 1) * (J * 2^(18*B+82)) ≤ T) (hk : J ≤ 2^k)
     (size : B*(J*M) + 59*B + 2*k + 104 ≤ b) :
     ∃ m, StableRead hd T b m ∧ 2^(18*B) * (J*g) * (J*M*B) ≤ m := by
-  obtain ⟨p, hp, lo, hi⟩ := Nat.exists_prime_lt_and_le_two_mul (2^B) (by positivity)
-  have two : 2 ≤ 2^B := Nat.le_self_pow (by omega) 2
-  obtain ⟨h, rfl⟩ := hp.odd_of_ne_two (two.trans_lt lo).ne'
+  obtain ⟨h, hh, hp, lo, hi⟩ := prime_between hB
   have : Fact (2*h+1).Prime := ⟨hp⟩
-  have hh : 1 ≤ h := by omega
-  have hi' : 2*h+1 ≤ 2^(B+1) := hi.trans_eq (pow_succ' 2 B).symm
   have up (k : ℕ) : (2*h+1)^k ≤ 2^((B+1)*k) := by
-    rw [pow_mul]; exact Nat.pow_le_pow_left hi' k
+    rw [pow_mul]; exact Nat.pow_le_pow_left hi k
   have half1 : (2*h+1-1)/2 = h := by omega
   have half2 : (2*h+1+1)/2 = h+1 := by omega
   obtain ⟨b, rfl⟩ : ∃ c, b = c + 3 := ⟨b-3, by omega⟩
@@ -54,11 +59,11 @@ private lemma points_at {B J M g k d T b : ℕ} (hd : 0 < d) (hB : 1 ≤ B) (hJ 
     have h2 : 1 ≤ n * (2^19 * J * 2^((B+1)*18)) := Nat.one_le_iff_ne_zero.mpr (by positivity)
     calc _ ≤ (n * (2^19 * J * 2^((B+1)*18)) + n * (2^19 * J * 2^((B+1)*18))) * 4^22 := by gcongr
       _ = _ := by rw [show 18*B+82 = (B+1)*18 + 64 by ring, pow_add]; ring
-  refine ⟨_, points (p := 2*h+1) (M := M) hB hJ hg lo.le ?_ hd ((room _ (by omega)).trans fit)
+  refine ⟨_, points (p := 2*h+1) (M := M) hB hJ hg lo ?_ hd ((room _ (by omega)).trans fit)
     ((room _ (by omega)).trans long) ?_, ?_⟩
   · rw [half1, half2, Nat.add_sub_cancel]
     have h1 : 2^(9*B) ≤ (2*h+1)^9 := by
-      rw [mul_comm, pow_mul]; exact Nat.pow_le_pow_left lo.le 9
+      rw [mul_comm, pow_mul]; exact Nat.pow_le_pow_left lo 9
     have := tests_fit hh
     omega
   · have e : 2^42 * (2^k)^2 * 2^((B+1)*59) * 2^(B*(J*M)) = 2^(42 + k*2 + (B+1)*59 + B*(J*M)) := by
@@ -69,7 +74,7 @@ private lemma points_at {B J M g k d T b : ℕ} (hd : 0 < d) (hB : 1 ≤ B) (hJ 
   · rw [half2, Nat.add_sub_cancel]
     refine Nat.mul_le_mul_right _ (rows_fit hh ?_)
     rw [mul_comm, pow_mul]
-    exact Nat.pow_le_pow_left lo.le 18
+    exact Nat.pow_le_pow_left lo 18
 
 /-- The bound with one pass. -/
 theorem one_pass {d T b : ℕ} (hd : 0 < d) (hd' : 2^101 ≤ d) (hT : 2^101 ≤ T) (hb : 328 ≤ b) :

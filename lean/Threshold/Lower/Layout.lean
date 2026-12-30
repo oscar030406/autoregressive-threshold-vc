@@ -133,13 +133,14 @@ private lemma solve {F : Type} [Field F] {a s w : F} (ha : a ≠ 0) (h : w ≠ s
   · change a₀ * i + a * (-(b * i) - s * v) + w * a * v + e = 0
     linear_combination hv
 
-/-- Every row has offsets for all tests. -/
+/-- Every row has offsets for all tests. Their positions lie on a given plane with its normal
+vector. -/
 lemma exists_offsets (ξ : Fin q ↪ K) (slot : Fin M → Slots p K)
-    (ord : StrictMono fun j => order co (slot j)) (hq : q ≤ p) (r : Rows p) :
-    ∃ V : (layout co ξ slot ord).Offsets, ∀ j i, normal r ⬝ᵥ V.pos j i = 0 := by
+    (ord : StrictMono fun j => order co (slot j)) (hq : q ≤ p) (r : Rows p) (t : ZMod p) :
+    ∃ V : (layout co ξ slot ord).Offsets, ∀ j i, normal r ⬝ᵥ V.pos j i + t = 0 := by
   let L := layout co ξ slot ord
   let E (j : Fin M) : ZMod p := ∑ i, normal r (1,i) * co (L.x j) i +
-    ∑ i, normal r (2,i) * co (L.y j) i + ∑ i, normal r (3,i) * co (L.c j) i
+    ∑ i, normal r (2,i) * co (L.y j) i + ∑ i, normal r (3,i) * co (L.c j) i + t
   have key (j : Fin M) (i : Fin q) : ∃ u : Fin 3 → ZMod p, u 0 = (i.val : ZMod p) ∧
       L.β (L.c j) ⬝ᵥ u = 0 ∧ ∑ i, normal r (0,i) * u i + E j = 0 := by
     obtain ⟨u, h0, h1, h2⟩ := solve r.1.ne_zero (upper_ne (slot j).1.2.1.isLt r.2.1.isLt)
@@ -160,9 +161,8 @@ lemma exists_offsets (ξ : Fin q ↪ K) (slot : Fin M → Slots p K)
   choose U h0 h1 h2 using key
   refine ⟨⟨U, h0, hq, h1⟩, fun j i => ?_⟩
   rw [dotProduct, Fintype.sum_prod_type, Fin.sum_univ_four]
-  refine Eq.trans ?_ (h2 j i)
-  rw [add_assoc, add_assoc]
-  exact congrArg (fun t => ∑ e, normal r (0,e) * U j i e + t) (add_assoc _ _ _).symm
+  have assoc (a b c d : ZMod p) : a + b + c + d + t = a + (b + c + d + t) := by ring
+  exact (assoc _ _ _ _).trans (h2 j i)
 
 end slots
 
